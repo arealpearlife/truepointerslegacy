@@ -15,6 +15,15 @@ Record decisions here before they become expensive to reverse.
 
 ## Accepted decisions
 
+### ADR-025: Ten units on hand, then orders ship from the manufacturer
+
+- **Status:** accepted
+- **Date:** 2026-12-26
+- **Context:** The first 10 sales use the last 10 units on hand. After that the manufacturer ships each order and expects delivery in about 14 days. The owner does not want the supplier named, and wants buyers told up to 30 days.
+- **Decision:** `DELIVERY_DAYS` is 30 and appears beside the price, in the cart, and in the shipping policy. The site names no shipping origin. It says each necklace is handcrafted, which the owner confirmed on this date. Shopify keeps selling 3 mm and 4 mm past zero stock; 5 mm stays sold out. US rates in ADR-014 stay the same and are described by delivery state.
+- **Alternatives:** Also say the pieces are not premade. Not used, because the first 10 are already made.
+- **Consequence:** A late order means contacting the buyer and offering a full refund. The shipping policy stored in Shopify must be updated to match.
+
 ### ADR-024: Chain and pendant sell as one deal, chains stay unlisted
 
 - **Status:** accepted

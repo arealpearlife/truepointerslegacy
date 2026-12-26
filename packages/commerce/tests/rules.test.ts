@@ -151,13 +151,15 @@ describe("public copy", () => {
 });
 
 describe("policies and quantities", () => {
-  it("returns in 15 days and ships from Richmond by distance", () => {
+  it("returns in 15 days, delivers within 30, and names no shipping origin", () => {
     expect(RETURN_WINDOW_DAYS).toBe(15);
     expect(shippingRateForState("VA")).toBe("10.00");
     expect(shippingRateForState("CA")).toBe("34.00");
     expect(shippingRateForState("AK")).toBe("40.00");
     expect(SHIPPING_ZONES.flatMap((zone) => [...zone.states])).toHaveLength(51);
     expect(allPolicyText()).toMatch(/15 days from delivery/);
+    expect(allPolicyText()).toMatch(/up to 30 days from your order for delivery/);
+    expect(allPolicyText()).not.toMatch(/Richmond/);
     expect(allPolicyText()).toMatch(/keep the chain and issue a partial refund/);
     expect(allPolicyText()).toMatch(/US orders of \$500 or more ship free/);
     expect(hasBannedPublicLanguage(allPolicyText())).toBe(false);

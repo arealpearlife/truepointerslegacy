@@ -13,11 +13,11 @@ describe("Policy pages", () => {
     expect(screen.queryByText(/has not been published yet/i)).not.toBeInTheDocument();
   });
 
-  it("prices shipping by distance from Richmond, not weight", async () => {
+  it("gives the delivery time and prices shipping by state, not weight", async () => {
     const page = await PolicyPage({ params: Promise.resolve({ policy: "shipping" }) });
     render(page);
-    expect(screen.getByText(/distance from Richmond/i)).toBeInTheDocument();
-    expect(screen.getByText(/start at \$10/i)).toBeInTheDocument();
+    expect(screen.getByText(/up to 30 days from your order for delivery/i)).toBeInTheDocument();
+    expect(screen.getByText(/starts at \$10/i)).toBeInTheDocument();
     expect(screen.getByText(/not priced by weight/i)).toBeInTheDocument();
     expect(screen.getByText(/US orders of \$500 or more ship free/i)).toBeInTheDocument();
     expect(
@@ -28,7 +28,7 @@ describe("Policy pages", () => {
         /Orders of \$1,000 or more include a complimentary Legacy chain of your choice/i,
       ),
     ).toBeInTheDocument();
-    expect(screen.getByText(/\$10 — Closest to Richmond: VA, DC, MD/i)).toBeInTheDocument();
+    expect(screen.getByText(/\$10 — Virginia area: VA, DC, MD/i)).toBeInTheDocument();
     expect(screen.getByText(/\$40 — Alaska: AK/i)).toBeInTheDocument();
     expect(screen.queryByText(/We do not ship outside the United States/i)).not.toBeInTheDocument();
   });

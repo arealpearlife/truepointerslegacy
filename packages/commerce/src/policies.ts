@@ -17,9 +17,9 @@ export type ShippingZone = {
   states: readonly string[];
 };
 
-/** Flat US rates by distance from Richmond, VA. Weight does not change the rate. */
+/** Flat US rates by delivery state, matching the zones in Shopify. Weight does not change the rate. */
 export const SHIPPING_ZONES: readonly ShippingZone[] = [
-  { id: "richmond", name: "Closest to Richmond", rate: "10.00", states: ["VA", "DC", "MD"] },
+  { id: "richmond", name: "Virginia area", rate: "10.00", states: ["VA", "DC", "MD"] },
   { id: "nearby", name: "Nearby", rate: "14.00", states: ["NC", "WV", "DE", "PA", "NJ"] },
   {
     id: "mid",
@@ -49,7 +49,8 @@ export const SHIPPING_ZONES: readonly ShippingZone[] = [
   { id: "alaska", name: "Alaska", rate: "40.00", states: ["AK"] },
 ];
 
-export const SHIPPING_ORIGIN = "Richmond, VA";
+/** The longest delivery time buyers are promised. Keep it longer than the supplier's real time. */
+export const DELIVERY_DAYS = 30;
 export const RETURN_WINDOW_DAYS = 15;
 export const FREE_SHIPPING_THRESHOLD = "500.00";
 export const INTERNATIONAL_FREE_SHIPPING_THRESHOLD = "1000.00";
@@ -91,15 +92,16 @@ export const storePolicies: Record<PolicySlug, StorePolicy> = {
     sections: [
       {
         paragraphs: [
-          `We ship from ${SHIPPING_ORIGIN} to addresses in the United States and internationally. Every chain ships at the same weight, so shipping is not priced by weight.`,
-          `US orders of $${dollars(FREE_SHIPPING_THRESHOLD)} or more ship free. Under that, the US rate is the distance from Richmond, Virginia to the delivery address. Closest addresses start at $10. The rate rises as the address gets farther from Richmond.`,
+          `Allow up to ${DELIVERY_DAYS} days from your order for delivery. If we cannot meet that, we will email you, and you can wait or cancel for a full refund.`,
+          "We ship to addresses in the United States and internationally. Shipping is not priced by weight.",
+          `US orders of $${dollars(FREE_SHIPPING_THRESHOLD)} or more ship free. Under that, the US rate depends on the delivery state and starts at $10.`,
           `International orders of $${dollars(INTERNATIONAL_FREE_SHIPPING_THRESHOLD)} or more ship free. Under that, the international rate appears at Shopify checkout. Duties and import taxes may apply in the destination country.`,
           `Orders of $${dollars(US_GIFT_NECKLACE_THRESHOLD)} or more include a complimentary Legacy chain of your choice. After checkout, tell us the size and length.`,
           "Rates appear at Shopify checkout for your address. Taxes are extra where they apply.",
         ],
       },
       {
-        heading: "Rates from Richmond",
+        heading: "US rates by state",
         paragraphs: SHIPPING_ZONES.map(
           (zone) => `$${Number(zone.rate).toFixed(0)} — ${zone.name}: ${zone.states.join(", ")}`,
         ),

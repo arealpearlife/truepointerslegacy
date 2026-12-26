@@ -1,4 +1,5 @@
 import { discoveryEntries } from "./discovery";
+import { DELIVERY_DAYS } from "./policies";
 import { waitlistCopy } from "./waitlist";
 
 export const marketing = {
@@ -15,6 +16,7 @@ export const marketing = {
   chainLede: "The chain on its own. The Jesus pendant is not included.",
   from: "From",
   priceNote: "Plus shipping and taxes, shown at checkout.",
+  deliveryNote: `Each necklace is handcrafted. Allow up to ${DELIVERY_DAYS} days for delivery.`,
   stoneLabel: "Stone size",
   stoneHelp: "How wide the chain looks. A bigger stone makes a bolder line.",
   lengthLabel: "Chain length",

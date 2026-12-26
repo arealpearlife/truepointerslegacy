@@ -2,6 +2,15 @@
 
 Use this changelog for defects corrected after development begins.
 
+## Delivery time was missing and the shipping origin was wrong
+
+- **Date:** 2026-12-26
+- **Area:** Listing, cart, shipping policy
+- **Symptom:** Buyers were not told how long delivery takes, and the policy said orders ship from Richmond.
+- **Fix:** The listing, cart, and policy say to allow up to 30 days. The Richmond origin is gone and the rates are unchanged.
+- **Verification:** Listing, cart, and policy tests, plus format, lint, typecheck, and build.
+- **Release or commit:** Delivery time.
+
 ## The deal was not clear from the page
 
 - **Date:** 2026-12-26

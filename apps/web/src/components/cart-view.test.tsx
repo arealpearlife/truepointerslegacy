@@ -17,6 +17,7 @@ describe("Cart", () => {
     expect(screen.getByText("$290")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Check out" })).toBeEnabled();
     expect(screen.getByText(/Klarna/)).toBeInTheDocument();
+    expect(screen.getByText(/handcrafted\. Allow up to 30 days for delivery/)).toBeInTheDocument();
   });
 
   it("charges full price without comment once the voucher is used up", () => {

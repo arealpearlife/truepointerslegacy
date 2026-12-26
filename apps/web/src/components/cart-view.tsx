@@ -59,6 +59,7 @@ export function CartView({ cart }: { cart: Cart | null }) {
           <dd>{formatMoney(cart.total)}</dd>
         </div>
       </dl>
+      <p className="note">{marketing.deliveryNote}</p>
       <CheckoutForm action={beginCheckout} />
       <PayLaterMethods />
     </>
