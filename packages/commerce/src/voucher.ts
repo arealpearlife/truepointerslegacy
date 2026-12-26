@@ -33,5 +33,5 @@ export function voucherOfferFrom(cart: Cart): VoucherOffer | null {
 }
 
 export function voucherOfferLine(offer: VoucherOffer): string {
-  return `Your voucher takes ${formatMoney(offer.savings)} off. Pay ${formatMoney(offer.price)}, applied in your cart.`;
+  return `${formatMoney(offer.savings)} off. ${formatMoney(offer.price)} in your cart.`;
 }

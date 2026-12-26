@@ -22,7 +22,7 @@ describe("joinWaitlistAction", () => {
     list.joinWaitlist.mockResolvedValueOnce({ voucher: true, emailed: true });
     const winner = await joinWaitlistAction(idleWaitlistState, form(" Buyer@Example.com "));
     expect(list.joinWaitlist).toHaveBeenCalledWith("buyer@example.com");
-    expect(winner.joined).toMatch(/first 10.*\$99 voucher/);
+    expect(winner.joined).toMatch(/\$99 off/);
 
     list.joinWaitlist.mockResolvedValueOnce({ voucher: false, emailed: true });
     const later = await joinWaitlistAction(idleWaitlistState, form("later@example.com"));
@@ -32,7 +32,7 @@ describe("joinWaitlistAction", () => {
   it("asks for another try when the email did not send", async () => {
     list.joinWaitlist.mockResolvedValue({ voucher: true, emailed: false });
     const result = await joinWaitlistAction(idleWaitlistState, form("buyer@example.com"));
-    expect(result).toEqual({ error: expect.stringMatching(/did not send/), joined: null });
+    expect(result).toEqual({ error: expect.stringMatching(/resend/), joined: null });
   });
 
   it("saves nothing for a bad address or a bot", async () => {
@@ -44,7 +44,7 @@ describe("joinWaitlistAction", () => {
   it("does not log the address when Shopify fails", async () => {
     list.joinWaitlist.mockRejectedValue(new Error("Shopify Admin request failed (500)."));
     const result = await joinWaitlistAction(idleWaitlistState, form("buyer@example.com"));
-    expect(result.error).toMatch(/try again/);
+    expect(result.error).toMatch(/try again/i);
     expect(JSON.stringify(vi.mocked(console.error).mock.calls)).not.toContain("buyer@example.com");
   });
 });

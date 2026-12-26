@@ -1,4 +1,4 @@
-import { discovery, marketing, SEARCH_KEYWORDS, type Product } from "@truepointers/commerce";
+import { discovery, SEARCH_KEYWORDS, type Product } from "@truepointers/commerce";
 import { media } from "./media";
 import { publicSiteOrigin } from "./site";
 
@@ -79,7 +79,7 @@ export function listingGraph(product: Product) {
     "@context": "https://schema.org",
     "@type": "Product",
     name: product.title,
-    description: marketing.lede,
+    description: discovery.homeDescription,
     image: product.images[0]?.url ?? absoluteUrl(media.share.src),
     brand: { "@type": "Brand", name: "True Pointers" },
     offers: product.variants.map((variant) => ({

@@ -29,7 +29,7 @@ export default async function HomePage() {
     const price = formatMoney(parseMoney(APPROVED_PRICE, "USD"));
     return (
       <main id="main">
-        <DealIntro price={price} action={waitlistCopy.heading} />
+        <DealIntro price={price} action={waitlistCopy.cta} />
         <NecklaceWaitlist
           price={price}
           vouchersOpen={waitlist.vouchersOpen}
@@ -53,7 +53,6 @@ export default async function HomePage() {
       <NecklaceListing
         handle={PRODUCT_HANDLE}
         title={marketing.buyTitle}
-        lede={marketing.buyLede}
         visual={<WornPhoto />}
         product={product}
         voucherOffer={product ? await getVoucherOffer(product) : null}

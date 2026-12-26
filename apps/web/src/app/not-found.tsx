@@ -5,7 +5,7 @@ export default function NotFound() {
     <main id="main" className="container">
       <h1>Page not found</h1>
       <p>
-        <Link href="/">View the necklace</Link>
+        <Link href="/">See the piece</Link>
       </p>
     </main>
   );

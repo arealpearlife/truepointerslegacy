@@ -2,8 +2,7 @@ import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
   title: "Support",
-  description:
-    "Support for True Pointers Legacy Jesus pendant necklace orders. Shop at legacybytp.com.",
+  description: "Support for Jesus piece orders from Legacybytp.",
   path: "/support",
 });
 

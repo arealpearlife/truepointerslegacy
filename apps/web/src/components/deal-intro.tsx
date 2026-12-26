@@ -24,7 +24,6 @@ export function DealIntro({ price, action }: { price: string | null; action: str
         </picture>
         <div className="hero-copy container">
           <h1 id="deal-name">{marketing.name}</h1>
-          <p>{marketing.lede}</p>
           {price ? <p className="price">{price}</p> : null}
           <a className="button primary" href="#get-it">
             {action}
@@ -32,16 +31,12 @@ export function DealIntro({ price, action }: { price: string | null; action: str
         </div>
       </section>
 
-      <section className="parts" aria-labelledby="parts-title">
+      <section className="parts" aria-label="Tennis chain and Jesus piece">
         <div className="container">
-          <h2 id="parts-title">{marketing.partsTitle}</h2>
           <div className="parts-grid">
             <figure>
               <ChainVideo />
-              <figcaption>
-                <strong>{marketing.chainPart}</strong>
-                {marketing.chainPartNote}
-              </figcaption>
+              <figcaption>{marketing.chainPart}</figcaption>
             </figure>
             <span className="plus" aria-hidden="true">
               +
@@ -54,10 +49,7 @@ export function DealIntro({ price, action }: { price: string | null; action: str
                 height={media.pendant.height}
                 loading="lazy"
               />
-              <figcaption>
-                <strong>{marketing.pendantPart}</strong>
-                {marketing.pendantPartNote}
-              </figcaption>
+              <figcaption>{marketing.pendantPart}</figcaption>
             </figure>
           </div>
         </div>

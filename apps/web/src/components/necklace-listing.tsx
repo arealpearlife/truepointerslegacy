@@ -8,7 +8,6 @@ import {
   CHAIN_LENGTH,
   CUSTOMER_UNAVAILABLE,
   STONE_SIZE,
-  choiceNotes,
   displayPrice,
   formatMoney,
   isSoldOut,
@@ -37,7 +36,7 @@ export function NecklaceListing({
 }: {
   handle: string;
   title: string;
-  lede: string;
+  lede?: string;
   headingLevel?: "h1" | "h2";
   visual: ReactNode;
   product: Product | null;
@@ -72,7 +71,7 @@ export function NecklaceListing({
       <section className="buy-box" id="get-it" aria-labelledby="listing-name">
         <div>
           <Heading id="listing-name">{title}</Heading>
-          <p className="lede">{lede}</p>
+          {lede ? <p className="lede">{lede}</p> : null}
         </div>
 
         {shownPrice ? (
@@ -81,7 +80,6 @@ export function NecklaceListing({
               {fromPrice ? `${marketing.from} ` : null}
               {formatMoney(shownPrice)}
             </p>
-            <p className="note">{marketing.priceNote}</p>
             <p className="note">{marketing.deliveryNote}</p>
             {voucherOffer ? <p className="voucher-note">{voucherOfferLine(voucherOffer)}</p> : null}
           </div>
@@ -92,7 +90,6 @@ export function NecklaceListing({
           <Choice
             id="stone-size"
             label={marketing.stoneLabel}
-            help={marketing.stoneHelp}
             values={stones}
             selected={selection.stoneSize}
             soldOut={(stoneSize) =>
@@ -103,7 +100,6 @@ export function NecklaceListing({
           <Choice
             id="chain-length"
             label={marketing.lengthLabel}
-            help={marketing.lengthHelp}
             values={lengths}
             selected={selection.chainLength}
             soldOut={(chainLength) =>
@@ -156,7 +152,6 @@ export function NecklaceListing({
 function Choice({
   id,
   label,
-  help,
   values,
   selected,
   soldOut,
@@ -164,7 +159,6 @@ function Choice({
 }: {
   id: string;
   label: string;
-  help: string;
   values: string[];
   selected: string | null;
   soldOut: (value: string) => boolean;
@@ -178,7 +172,6 @@ function Choice({
         name={id}
         required
         value={selected ?? ""}
-        aria-describedby={`${id}-help`}
         onChange={(event) => onSelect(event.target.value || null)}
       >
         <option value="" disabled>
@@ -193,9 +186,6 @@ function Choice({
           );
         })}
       </select>
-      <p className="note" id={`${id}-help`}>
-        {(selected && choiceNotes[selected]) ?? help}
-      </p>
     </div>
   );
 }

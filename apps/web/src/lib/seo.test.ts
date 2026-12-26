@@ -18,7 +18,7 @@ describe("search metadata", () => {
       path: "/",
     });
     expect(meta.title).toMatch(/Legacybytp/);
-    expect(meta.description).toMatch(/Jesus pendant/i);
+    expect(meta.description).toMatch(/Jesus piece/i);
     expect(meta.keywords).toEqual(
       expect.arrayContaining(["jesus pendant", "tennis necklace", "mens jewelry"]),
     );

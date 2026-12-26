@@ -12,7 +12,6 @@ export type {
 } from "./types";
 export {
   PAY_LATER_METHODS,
-  choiceNotes,
   hasBannedPublicLanguage,
   marketing,
   marketingViolations,

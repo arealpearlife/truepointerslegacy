@@ -2,6 +2,15 @@
 
 Use this changelog for defects corrected after development begins.
 
+## The shop over-explained the piece
+
+- **Date:** 2026-12-26
+- **Area:** Home page, listing, waitlist, email, header, footer
+- **Symptom:** Headlines, notes, and motto read like a catalog lecture (Legacy Jesus Pendant Necklace, chain and pendant all in one, Hits last forever) instead of showing the jewelry.
+- **Fix:** The product is named Jesus Piece. Hero copy is the name, price, and action on the photo. Parts are labeled Tennis chain and Jesus piece. Waitlist is Notify me plus First 10 get $99 off. Emails match. The footer motto is gone.
+- **Verification:** Copy, listing, waitlist, cart, email, and search tests, plus format, lint, typecheck, and build.
+- **Release or commit:** Shop voice.
+
 ## Delivery time was missing and the shipping origin was wrong
 
 - **Date:** 2026-12-26

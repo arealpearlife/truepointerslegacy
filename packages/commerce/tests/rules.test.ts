@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { auditApprovedPrices } from "../src/approval";
 import {
   PAY_LATER_METHODS,
-  choiceNotes,
   hasBannedPublicLanguage,
   marketing,
   marketingViolations,
@@ -60,7 +59,7 @@ describe("the one listing", () => {
       expect(resolveVariant(product, { stoneSize: "5 mm", chainLength }).status).toBe(
         "unavailable",
       );
-      expect(selectionMessage(product, { stoneSize: "5 mm", chainLength })).toMatch(/sold out/);
+      expect(selectionMessage(product, { stoneSize: "5 mm", chainLength })).toMatch(/sold out/i);
     }
     expect(isSoldOut(listing([]), { stoneSize: "5 mm", chainLength: null })).toBe(false);
   });
@@ -109,9 +108,7 @@ describe("voucher in the cart", () => {
   it("uses the amount Shopify took off", () => {
     const offer = voucherOfferFrom(pricedCart("applied"));
     expect(offer?.savings.amount).toBe("99.00");
-    expect(voucherOfferLine(offer!)).toBe(
-      "Your voucher takes $99 off. Pay $290, applied in your cart.",
-    );
+    expect(voucherOfferLine(offer!)).toBe("$99 off. $290 in your cart.");
   });
 
   it("disappears when the voucher is used up or missing", () => {
@@ -126,9 +123,10 @@ describe("voucher in the cart", () => {
 describe("public copy", () => {
   it("keeps stone names and pressure off the page", () => {
     expect(marketingViolations()).toEqual([]);
-    const copy = [...Object.values(marketing), ...Object.values(choiceNotes)].join(" ");
+    const copy = Object.values(marketing).join(" ");
     expect(copy).not.toMatch(/hurry|last chance|act now|don't miss|only \d+ left/i);
-    expect(copy).not.toMatch(/flawless/i);
+    expect(copy).not.toMatch(/flawless|iconic|hits last forever|all in one/i);
+    expect(marketing.name).not.toMatch(/legacy/i);
     expect(hasBannedPublicLanguage("cubic zirconia")).toBe(true);
     expect(PAY_LATER_METHODS.map((method) => method.label)).toEqual([
       "Shop Pay",
@@ -137,14 +135,12 @@ describe("public copy", () => {
     ]);
   });
 
-  it("explains every choice", () => {
-    for (const value of [...APPROVED_STONE_SIZES, ...APPROVED_CHAIN_LENGTHS]) {
-      expect(choiceNotes[value]).toBeTruthy();
-    }
+  it("does not lecture about sizes on the page", () => {
+    expect(Object.values(marketing).join(" ")).not.toMatch(/how wide|how low|bolder line/i);
   });
 
   it("names the pendant and the house for search", () => {
-    expect(discovery.homeTitle).toMatch(/Jesus pendant/);
+    expect(discovery.homeTitle).toMatch(/Jesus piece/i);
     expect(discovery.homeTitle).toMatch(/Legacybytp/);
     expect(discovery.homeDescription).toMatch(/tennis necklace/i);
   });

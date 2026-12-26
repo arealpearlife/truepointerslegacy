@@ -28,9 +28,8 @@ export type ChainLength = (typeof APPROVED_CHAIN_LENGTHS)[number];
 
 export const MAX_LINE_QUANTITY = 20;
 
-export const CUSTOMER_UNAVAILABLE = "This piece is not available to purchase yet.";
-export const CUSTOMER_CONFIGURATION_UNAVAILABLE =
-  "That stone size and length is sold out. Please choose another.";
-export const CUSTOMER_SELECT_CONFIGURATION = "Select a stone size and chain length.";
-export const CUSTOMER_CHECKOUT_ERROR = "We could not reach checkout. Please try again.";
-export const CUSTOMER_CART_ERROR = "Shopify could not update the cart.";
+export const CUSTOMER_UNAVAILABLE = "Not for sale yet.";
+export const CUSTOMER_CONFIGURATION_UNAVAILABLE = "Sold out. Pick another size.";
+export const CUSTOMER_SELECT_CONFIGURATION = "Pick a width and length.";
+export const CUSTOMER_CHECKOUT_ERROR = "Could not reach checkout. Try again.";
+export const CUSTOMER_CART_ERROR = "Could not update the cart.";

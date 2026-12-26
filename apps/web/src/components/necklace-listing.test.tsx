@@ -21,8 +21,7 @@ function show(
   render(
     <NecklaceListing
       handle={handle}
-      title="Choose your size"
-      lede="The chain arrives with the pendant."
+      title="Jesus Piece"
       visual={<img src="/photo.jpg" alt="Necklace" />}
       product={product}
       voucherOffer={voucherOffer}
@@ -32,8 +31,8 @@ function show(
   return addToCart;
 }
 
-const stone = () => screen.getByLabelText<HTMLSelectElement>("Stone size");
-const length = () => screen.getByLabelText<HTMLSelectElement>("Chain length");
+const stone = () => screen.getByLabelText<HTMLSelectElement>("Width");
+const length = () => screen.getByLabelText<HTMLSelectElement>("Length");
 
 describe("Necklace listing", () => {
   it("is one necklace, one photo, two dropdowns, and two ways to buy", () => {
@@ -41,8 +40,8 @@ describe("Necklace listing", () => {
     expect(screen.getAllByRole("img")).toHaveLength(1);
     expect(screen.getAllByRole("combobox")).toHaveLength(2);
     expect(screen.getAllByRole("button").map((button) => button.textContent)).toEqual([
-      "Add to cart",
-      "Buy now, pay later",
+      "Add to bag",
+      "Pay later",
     ]);
     expect(screen.getByText("$389")).toBeInTheDocument();
     expect(screen.getByText(/Shop Pay · Klarna · Afterpay/)).toBeInTheDocument();
@@ -62,11 +61,11 @@ describe("Necklace listing", () => {
     expect(within(stone()).getByRole("option", { name: "4 mm" })).toBeEnabled();
   });
 
-  it("explains the choice that was made", () => {
+  it("does not explain the sizes", () => {
     show();
-    expect(length()).toHaveAccessibleDescription(/How low it hangs/);
+    expect(screen.queryByText(/How low it hangs/)).not.toBeInTheDocument();
     fireEvent.change(length(), { target: { value: "48 inches" } });
-    expect(length()).toHaveAccessibleDescription(/Hangs lowest/);
+    expect(screen.queryByText(/Hangs lowest/)).not.toBeInTheDocument();
   });
 
   it("sends the choice and intent, and keeps the choice after an error", async () => {
@@ -74,7 +73,7 @@ describe("Necklace listing", () => {
     fireEvent.change(stone(), { target: { value: "4 mm" } });
     fireEvent.change(length(), { target: { value: "44 inches" } });
     await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "Buy now, pay later" }));
+      fireEvent.click(screen.getByRole("button", { name: "Pay later" }));
     });
     await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent(/could not update/));
     const data = addToCart.mock.calls[0]![1];
@@ -90,7 +89,7 @@ describe("Necklace listing", () => {
 
   it("mentions the $99 only while Shopify honours it", () => {
     show(listing(), voucherOfferFrom(pricedCart("applied")));
-    expect(screen.getByText(/Your voucher takes \$99 off\. Pay \$290/)).toBeInTheDocument();
+    expect(screen.getByText(/\$99 off\. \$290 in your cart/)).toBeInTheDocument();
   });
 
   it("stays quiet about a voucher that is used up", () => {
@@ -110,13 +109,13 @@ describe("Necklace listing", () => {
 
   it("gives the delivery time beside the price", () => {
     show(listing([]));
-    expect(screen.getByText(/handcrafted\. Allow up to 30 days for delivery/)).toBeInTheDocument();
+    expect(screen.getByText(/Handcrafted\. Up to 30 days/)).toBeInTheDocument();
   });
 
   it("shows no price and sells nothing until Shopify publishes the necklace", () => {
     show(null);
     expect(screen.queryByText(/\$/)).not.toBeInTheDocument();
-    expect(screen.getByText(/not available to purchase yet/)).toBeInTheDocument();
+    expect(screen.getByText(/Not for sale yet/)).toBeInTheDocument();
     for (const button of screen.getAllByRole("button")) expect(button).toBeDisabled();
   });
 });

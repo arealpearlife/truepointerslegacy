@@ -5,7 +5,7 @@ export function SiteHeader({ cartCount }: { cartCount: number }) {
     <header className="site-header">
       <div className="container masthead">
         <Link className="wordmark" href="/" aria-label="True Pointers Legacy home">
-          True Pointers <span>Legacy</span>
+          True Pointers
         </Link>
         <Link
           className="cart-link"

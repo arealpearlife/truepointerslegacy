@@ -15,6 +15,15 @@ Record decisions here before they become expensive to reverse.
 
 ## Accepted decisions
 
+### ADR-026: The shop sells the piece, not a story about the piece
+
+- **Status:** accepted
+- **Date:** 2026-12-26
+- **Context:** The owner wants the storefront to read like GLD: you see it and you want it. The previous copy explained the deal, named it Legacy, and sat in stacked boxes of headlines and notes.
+- **Decision:** Visible product copy is the name people use (Jesus Piece), the price, the size labels, and the next action. Search titles still name Legacybytp and the tennis necklace. The layout stays one hero, two parts, then the list or buy box. Words sit on the photos instead of in extra title blocks. The first 10 still get $99 off by email.
+- **Alternatives:** Keep the longer explainer copy, or restyle the page into a GLD clone.
+- **Consequence:** Do not add slogans, "legacy" in the product name, or notes that teach the customer what a width or length is.
+
 ### ADR-025: Ten units on hand, then orders ship from the manufacturer
 
 - **Status:** accepted

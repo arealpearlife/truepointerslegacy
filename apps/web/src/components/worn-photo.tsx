@@ -1,4 +1,4 @@
-import { discovery, marketing } from "@truepointers/commerce";
+import { discovery } from "@truepointers/commerce";
 import { media } from "@/lib/media";
 
 export function WornPhoto() {
@@ -11,7 +11,6 @@ export function WornPhoto() {
         height={media.worn.height}
         loading="lazy"
       />
-      <figcaption>{marketing.photoNote}</figcaption>
     </figure>
   );
 }

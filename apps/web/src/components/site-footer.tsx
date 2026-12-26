@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { marketing } from "@truepointers/commerce";
 
 const links = [
   { href: "/support", label: "Support" },
@@ -15,7 +14,6 @@ export function SiteFooter() {
   return (
     <footer className="site-footer">
       <div className="container">
-        <p className="footer-tag">{marketing.motto}</p>
         <nav aria-label="Help and policies">
           <ul>
             {links.map((link) => (

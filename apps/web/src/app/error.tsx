@@ -7,7 +7,7 @@ export default function ErrorPage() {
     <main id="main" className="container">
       <h1>This page could not be loaded.</h1>
       <p>
-        <Link href="/">View the necklace</Link>
+        <Link href="/">See the piece</Link>
       </p>
     </main>
   );

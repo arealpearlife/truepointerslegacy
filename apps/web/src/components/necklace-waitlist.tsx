@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { waitlistCopy } from "@truepointers/commerce";
+import { marketing, waitlistCopy } from "@truepointers/commerce";
 import { idleWaitlistState, type WaitlistFormState } from "@/lib/waitlist-state";
 import { WornPhoto } from "./worn-photo";
 
@@ -22,13 +22,10 @@ export function NecklaceWaitlist({
       <WornPhoto />
       <section className="buy-box" id="get-it" aria-labelledby="listing-name">
         <div>
-          <h2 id="listing-name">{waitlistCopy.heading}</h2>
+          <h2 id="listing-name">{marketing.name}</h2>
           <p>{vouchersOpen ? waitlistCopy.open : waitlistCopy.full}</p>
         </div>
-        <div className="price-block">
-          <p className="price">{price}</p>
-          <p className="note">{waitlistCopy.releasePrice}</p>
-        </div>
+        <p className="price">{price}</p>
 
         {voucherSaved ? (
           <p className="voucher-note">{waitlistCopy.voucherSaved}</p>
@@ -38,16 +35,24 @@ export function NecklaceWaitlist({
           </p>
         ) : (
           <form action={action}>
-            <div className="choice">
-              <label htmlFor="waitlist-email">{waitlistCopy.emailLabel}</label>
-              <input
-                id="waitlist-email"
-                name="email"
-                type="email"
-                autoComplete="email"
-                maxLength={254}
-                required
-              />
+            <div className="waitlist-row">
+              <div className="choice">
+                <label className="sr-only" htmlFor="waitlist-email">
+                  {waitlistCopy.emailLabel}
+                </label>
+                <input
+                  id="waitlist-email"
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  maxLength={254}
+                  placeholder={waitlistCopy.emailLabel}
+                  required
+                />
+              </div>
+              <button className="button primary" type="submit" disabled={pending}>
+                {pending ? waitlistCopy.joining : waitlistCopy.join}
+              </button>
             </div>
             <input className="trap" name="company" tabIndex={-1} autoComplete="off" aria-hidden />
             {state.error ? (
@@ -55,9 +60,6 @@ export function NecklaceWaitlist({
                 {state.error}
               </p>
             ) : null}
-            <button className="button primary" type="submit" disabled={pending}>
-              {pending ? waitlistCopy.joining : waitlistCopy.join}
-            </button>
             <p className="note">{waitlistCopy.consent}</p>
           </form>
         )}

@@ -17,7 +17,7 @@ describe("Cart", () => {
     expect(screen.getByText("$290")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Check out" })).toBeEnabled();
     expect(screen.getByText(/Klarna/)).toBeInTheDocument();
-    expect(screen.getByText(/handcrafted\. Allow up to 30 days for delivery/)).toBeInTheDocument();
+    expect(screen.getByText(/Handcrafted\. Up to 30 days/)).toBeInTheDocument();
   });
 
   it("charges full price without comment once the voucher is used up", () => {
@@ -28,6 +28,6 @@ describe("Cart", () => {
 
   it("points an empty cart back to the necklace", () => {
     render(<CartView cart={null} />);
-    expect(screen.getByRole("link", { name: "View the necklace" })).toHaveAttribute("href", "/");
+    expect(screen.getByRole("link", { name: "See the piece" })).toHaveAttribute("href", "/");
   });
 });

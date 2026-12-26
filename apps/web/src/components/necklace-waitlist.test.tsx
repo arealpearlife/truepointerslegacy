@@ -26,7 +26,7 @@ function show(
 async function submit(email: string) {
   fireEvent.change(screen.getByLabelText("Email"), { target: { value: email } });
   await act(async () => {
-    fireEvent.click(screen.getByRole("button", { name: "Join the list" }));
+    fireEvent.click(screen.getByRole("button", { name: "Notify me" }));
   });
 }
 
@@ -36,13 +36,13 @@ describe("Necklace waiting list", () => {
     expect(screen.getAllByRole("textbox")).toHaveLength(1);
     expect(screen.getAllByRole("button")).toHaveLength(1);
     expect(screen.getByText("$389")).toBeInTheDocument();
-    expect(screen.getByText(/first 10 people to join get a \$99 voucher/)).toBeInTheDocument();
+    expect(screen.getByText(/First 10 get \$99 off/)).toBeInTheDocument();
   });
 
   it("stops promising a voucher once all ten are claimed", () => {
     show({ error: null, joined: null }, { vouchersOpen: false });
-    expect(screen.queryByText(/first 10 people/)).not.toBeInTheDocument();
-    expect(screen.getByText(/All 10 vouchers are claimed/)).toBeInTheDocument();
+    expect(screen.queryByText(/First 10 get/)).not.toBeInTheDocument();
+    expect(screen.getByText(/We'll email you when it drops/)).toBeInTheDocument();
   });
 
   it("replaces the form with the result", async () => {
@@ -57,12 +57,12 @@ describe("Necklace waiting list", () => {
     show({ error: "Please try again.", joined: null });
     await submit("buyer@example.com");
     expect(screen.getByRole("alert")).toHaveTextContent("Please try again.");
-    expect(screen.getByRole("button", { name: "Join the list" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Notify me" })).toBeEnabled();
   });
 
   it("confirms a voucher opened from the email before release", () => {
     show({ error: null, joined: null }, { voucherSaved: true });
-    expect(screen.getByText(/Your voucher is saved/)).toBeInTheDocument();
+    expect(screen.getByText(/\$99 off is saved on this device/)).toBeInTheDocument();
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 });

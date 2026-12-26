@@ -9,26 +9,26 @@ export function voucherEmail(code: string, link: string): EmailMessage {
   const price = parseMoney(APPROVED_PRICE, "USD");
   const after = formatMoney({ ...price, cents: price.cents - voucherAmount().cents });
   return message({
-    subject: `Your ${amount} voucher for the Legacy Jesus piece`,
-    heading: `You're in the first ${VOUCHER_LIMIT}.`,
+    subject: `Your ${amount} off`,
+    heading: `${amount} off.`,
     lines: [
-      `Your voucher takes ${amount} off the Legacy Jesus Pendant Necklace: ${after} instead of ${formatMoney(price)}, plus shipping and taxes.`,
-      "Press the button to save it to your cart. You can also type the code at checkout. It works once, on one order, when the necklace is released.",
+      `${after} instead of ${formatMoney(price)}, plus shipping and taxes.`,
+      "Save it, or enter the code at checkout. One order, once it drops.",
     ],
     code,
-    button: { label: "Save my voucher", link },
+    button: { label: "Save it", link },
   });
 }
 
 export function welcomeEmail(link: string): EmailMessage {
   return message({
-    subject: "You're on the Legacy Jesus piece waiting list",
-    heading: "You're on the list.",
+    subject: "You're on the list",
+    heading: "You're on it.",
     lines: [
-      "We'll email you when the Legacy Jesus Pendant Necklace is released.",
-      `The first ${VOUCHER_LIMIT} vouchers were already claimed when you joined.`,
+      "We'll email you when it drops.",
+      `The first ${VOUCHER_LIMIT} codes were already taken.`,
     ],
-    button: { label: "See the necklace", link },
+    button: { label: "See it", link },
   });
 }
 

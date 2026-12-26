@@ -102,12 +102,14 @@ describe("addToCart", () => {
 
   it("refuses 5 mm, an incomplete choice, and an unpublished listing", async () => {
     expect((await addToCart(idleActionState, choice("5 mm", "44 inches"))).error).toMatch(
-      /sold out/,
+      /sold out/i,
     );
-    expect((await addToCart(idleActionState, choice("4 mm", ""))).error).toMatch(/Select/);
+    expect((await addToCart(idleActionState, choice("4 mm", ""))).error).toMatch(
+      /width and length/,
+    );
     store.getProduct.mockResolvedValue(null);
     expect((await addToCart(idleActionState, choice("4 mm", "44 inches"))).error).toMatch(
-      /not available/,
+      /Not for sale/,
     );
     expect(store.createCart).not.toHaveBeenCalled();
   });

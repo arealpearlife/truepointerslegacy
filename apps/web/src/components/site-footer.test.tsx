@@ -3,9 +3,9 @@ import { render, screen } from "@testing-library/react";
 import { SiteFooter } from "./site-footer";
 
 describe("Site footer", () => {
-  it("carries the motto and help links, and no other products", () => {
+  it("carries help links and no other products", () => {
     render(<SiteFooter />);
-    expect(screen.getByText("Hits last forever.")).toBeInTheDocument();
+    expect(screen.queryByText("Hits last forever.")).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Returns" })).toHaveAttribute(
       "href",
       "/policies/returns",
