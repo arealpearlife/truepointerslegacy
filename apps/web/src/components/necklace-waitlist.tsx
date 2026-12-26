@@ -23,6 +23,7 @@ export function NecklaceWaitlist({
       <section className="buy-box" id="get-it" aria-labelledby="listing-name">
         <div>
           <h2 id="listing-name">{marketing.name}</h2>
+          <p className="lede">{marketing.lede}</p>
           <p>{vouchersOpen ? waitlistCopy.open : waitlistCopy.full}</p>
         </div>
         <p className="price">{price}</p>

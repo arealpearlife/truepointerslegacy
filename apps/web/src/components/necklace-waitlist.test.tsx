@@ -36,6 +36,8 @@ describe("Necklace waiting list", () => {
     expect(screen.getAllByRole("textbox")).toHaveLength(1);
     expect(screen.getAllByRole("button")).toHaveLength(1);
     expect(screen.getByText("$389")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent("Iced Jesus Piece");
+    expect(screen.getByText("Chain included. Same price in every size.")).toBeInTheDocument();
     expect(screen.getByText(/First 10 get \$99 off/)).toBeInTheDocument();
   });
 

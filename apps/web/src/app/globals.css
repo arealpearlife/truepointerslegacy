@@ -251,6 +251,12 @@ img {
   text-transform: uppercase;
 }
 
+.hero-lede {
+  color: rgb(255 255 255 / 78%);
+  font-size: 0.95rem;
+  line-height: 1.35;
+}
+
 .hero .price {
   color: var(--color-crystal-white);
   font-size: 1.65rem;

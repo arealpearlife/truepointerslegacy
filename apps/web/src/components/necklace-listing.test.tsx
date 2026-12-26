@@ -21,7 +21,8 @@ function show(
   render(
     <NecklaceListing
       handle={handle}
-      title="Jesus Piece"
+      title="Iced Jesus Piece"
+      lede="Chain included. Same price in every size."
       visual={<img src="/photo.jpg" alt="Necklace" />}
       product={product}
       voucherOffer={voucherOffer}
@@ -43,6 +44,8 @@ describe("Necklace listing", () => {
       "Add to bag",
       "Pay later",
     ]);
+    expect(screen.getByText("Iced Jesus Piece")).toBeInTheDocument();
+    expect(screen.getByText("Chain included. Same price in every size.")).toBeInTheDocument();
     expect(screen.getByText("$389")).toBeInTheDocument();
     expect(screen.getByText(/Shop Pay · Klarna · Afterpay/)).toBeInTheDocument();
   });

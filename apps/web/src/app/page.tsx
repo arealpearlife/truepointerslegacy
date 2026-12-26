@@ -53,6 +53,7 @@ export default async function HomePage() {
       <NecklaceListing
         handle={PRODUCT_HANDLE}
         title={marketing.buyTitle}
+        lede={marketing.lede}
         visual={<WornPhoto />}
         product={product}
         voucherOffer={product ? await getVoucherOffer(product) : null}

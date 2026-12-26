@@ -3,11 +3,12 @@ import { DELIVERY_DAYS } from "./policies";
 import { waitlistCopy } from "./waitlist";
 
 export const marketing = {
-  name: "Jesus Piece",
+  name: "Iced Jesus Piece",
+  lede: "Chain included. Same price in every size.",
   heroAction: "Shop",
   chainPart: "Tennis chain",
   pendantPart: "Jesus piece",
-  buyTitle: "Jesus Piece",
+  buyTitle: "Iced Jesus Piece",
   chainLede: "Chain only.",
   from: "From",
   deliveryNote: `Handcrafted. Up to ${DELIVERY_DAYS} days.`,

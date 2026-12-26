@@ -24,6 +24,7 @@ export function DealIntro({ price, action }: { price: string | null; action: str
         </picture>
         <div className="hero-copy container">
           <h1 id="deal-name">{marketing.name}</h1>
+          <p className="hero-lede">{marketing.lede}</p>
           {price ? <p className="price">{price}</p> : null}
           <a className="button primary" href="#get-it">
             {action}

@@ -2,6 +2,15 @@
 
 Use this changelog for defects corrected after development begins.
 
+## The product name was still generic
+
+- **Date:** 2026-12-26
+- **Area:** Home page, listing, search titles
+- **Symptom:** The piece was named Jesus Piece with no line under it, so the chain-included, one-price fact was missing.
+- **Fix:** The name is Iced Jesus Piece. The line under it is Chain included. Same price in every size.
+- **Verification:** Deal intro, listing, and search tests, plus format, lint, typecheck, and build.
+- **Release or commit:** Iced Jesus Piece.
+
 ## The shop over-explained the piece
 
 - **Date:** 2026-12-26
