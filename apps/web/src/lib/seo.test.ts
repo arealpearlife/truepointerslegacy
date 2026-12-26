@@ -1,29 +1,54 @@
 import { describe, expect, it } from "vitest";
 import { discovery } from "@truepointers/commerce";
-import { FACEBOOK_PAGE_URL, absoluteUrl, organizationGraph, pageMetadata } from "./seo";
+import { listing } from "@truepointers/commerce/testing";
+import {
+  FACEBOOK_PAGE_URL,
+  absoluteUrl,
+  jsonLd,
+  listingGraph,
+  organizationGraph,
+  pageMetadata,
+} from "./seo";
 
 describe("search metadata", () => {
-  it("names Legacybytp and the extra-long tennis necklace", () => {
+  it("names Legacybytp, the necklace, and the pendant", () => {
     const meta = pageMetadata({
       title: discovery.homeTitle,
       description: discovery.homeDescription,
       path: "/",
     });
     expect(meta.title).toMatch(/Legacybytp/);
-    expect(meta.description).toMatch(/tennis necklace/i);
-    expect(meta.description).toMatch(/Y2K/i);
+    expect(meta.description).toMatch(/Jesus pendant/i);
     expect(meta.keywords).toEqual(
-      expect.arrayContaining(["y2k", "tennis necklace", "mens jewelry", "hiphop jewelry"]),
+      expect.arrayContaining(["jesus pendant", "tennis necklace", "mens jewelry"]),
     );
     expect(meta.alternates.canonical).toBe("/");
-    expect(meta.openGraph.siteName).toBe("True Pointers Legacy");
+    expect(meta.openGraph.images[0]?.url).toBe("/media/jesus-piece-share.jpg");
   });
 
   it("publishes the house as a jewelry store at the public origin", () => {
-    const graph = organizationGraph();
-    const house = graph["@graph"][0] as { alternateName: string[]; sameAs: string[] };
-    expect(absoluteUrl("/the-drop")).toBe("https://www.legacybytp.com/the-drop");
+    const house = organizationGraph()["@graph"][0] as {
+      alternateName: string[];
+      sameAs: string[];
+    };
+    expect(absoluteUrl("/support")).toBe("https://www.legacybytp.com/support");
     expect(house.alternateName).toContain("Legacybytp");
     expect(house.sameAs).toEqual([FACEBOOK_PAGE_URL]);
+  });
+
+  it("tells search engines the Shopify price and that 5 mm is out of stock", () => {
+    const { offers } = listingGraph(listing());
+    expect(offers).toHaveLength(9);
+    expect(new Set(offers.map((offer) => offer.price))).toEqual(new Set(["389.00"]));
+    const soldOut = offers.filter((offer) => offer.availability.endsWith("OutOfStock"));
+    expect(soldOut.map((offer) => offer.name)).toEqual([
+      "5 mm / 40 inches",
+      "5 mm / 44 inches",
+      "5 mm / 48 inches",
+    ]);
+  });
+
+  it("cannot close the script tag it is written into", () => {
+    expect(jsonLd({ name: "</script>" })).not.toContain("</script>");
   });
 });

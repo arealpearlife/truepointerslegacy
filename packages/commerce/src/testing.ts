@@ -1,38 +1,33 @@
-import { disclosures } from "./brand";
+import { APPROVED_PRICE } from "./approval";
 import { parseMoney } from "./money";
 import {
   APPROVED_CHAIN_LENGTHS,
   APPROVED_STONE_SIZES,
   CHAIN_LENGTH,
-  HANDLES,
-  PRODUCT_TITLES,
+  PRODUCT_HANDLE,
+  PRODUCT_TITLE,
   STONE_SIZE,
   type ChainLength,
-  type Edition,
   type StoneSize,
 } from "./store";
-import type { Product, Variant } from "./types";
-import { approvedPrices } from "./approval";
+import type { Cart, Product, Variant } from "./types";
 
-export function variantId(
-  edition: Edition,
-  stoneSize: StoneSize,
-  chainLength: ChainLength,
-): string {
+export const TEST_VOUCHER = "JESUS-TESTW2X3";
+
+export function variantId(stoneSize: StoneSize, chainLength: ChainLength): string {
   const sizeIndex = APPROVED_STONE_SIZES.indexOf(stoneSize);
   const lengthIndex = APPROVED_CHAIN_LENGTHS.indexOf(chainLength);
-  const base = edition === "legacy" ? 1100 : 2100;
-  return `gid://shopify/ProductVariant/${base + sizeIndex * 10 + lengthIndex}`;
+  return `gid://shopify/ProductVariant/${1100 + sizeIndex * 10 + lengthIndex}`;
 }
 
-export function catalogProduct(edition: Edition, available = true): Product {
-  const matrix = approvedPrices(edition);
+/** A synthetic listing that matches the approved offer: one price, 5 mm sold out. */
+export function listing(soldOut: readonly StoneSize[] = ["5 mm"]): Product {
   const variants: Variant[] = APPROVED_STONE_SIZES.flatMap((stoneSize) =>
     APPROVED_CHAIN_LENGTHS.map((chainLength) => ({
-      id: variantId(edition, stoneSize, chainLength),
+      id: variantId(stoneSize, chainLength),
       title: `${stoneSize} / ${chainLength}`,
-      availableForSale: available,
-      price: parseMoney(matrix[stoneSize][chainLength], "USD"),
+      availableForSale: !soldOut.includes(stoneSize),
+      price: parseMoney(APPROVED_PRICE, "USD"),
       selectedOptions: [
         { name: STONE_SIZE, value: stoneSize },
         { name: CHAIN_LENGTH, value: chainLength },
@@ -41,10 +36,10 @@ export function catalogProduct(edition: Edition, available = true): Product {
     })),
   );
   return {
-    id: edition === "legacy" ? "gid://shopify/Product/1" : "gid://shopify/Product/2",
-    handle: HANDLES[edition],
-    title: PRODUCT_TITLES[edition],
-    description: disclosures[edition],
+    id: "gid://shopify/Product/1",
+    handle: PRODUCT_HANDLE,
+    title: PRODUCT_TITLE,
+    description: "",
     options: [
       { name: STONE_SIZE, values: [...APPROVED_STONE_SIZES] },
       { name: CHAIN_LENGTH, values: [...APPROVED_CHAIN_LENGTHS] },
@@ -52,5 +47,36 @@ export function catalogProduct(edition: Edition, available = true): Product {
     images: [],
     videos: [],
     variants,
+  };
+}
+
+/** A synthetic one-necklace cart, with or without a voucher in effect. */
+export function pricedCart(voucher: "applied" | "used-up" | "none" = "none"): Cart {
+  const list = parseMoney(APPROVED_PRICE, "USD");
+  const paid = voucher === "applied" ? parseMoney("290.00", "USD") : list;
+  return {
+    id: "gid://shopify/Cart/synthetic",
+    checkoutUrl: "https://rcvvv5-tk.myshopify.com/cart/c/synthetic",
+    totalQuantity: 1,
+    subtotal: list,
+    total: paid,
+    discountCodes:
+      voucher === "none" ? [] : [{ code: TEST_VOUCHER, applicable: voucher === "applied" }],
+    lines: [
+      {
+        id: "gid://shopify/CartLine/1",
+        quantity: 1,
+        merchandiseId: variantId("4 mm", "44 inches"),
+        productTitle: PRODUCT_TITLE,
+        productHandle: PRODUCT_HANDLE,
+        selectedOptions: [
+          { name: STONE_SIZE, value: "4 mm" },
+          { name: CHAIN_LENGTH, value: "44 inches" },
+        ],
+        listTotal: list,
+        total: paid,
+        image: null,
+      },
+    ],
   };
 }

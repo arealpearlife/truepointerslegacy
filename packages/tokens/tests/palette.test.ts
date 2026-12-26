@@ -32,6 +32,8 @@ describe("approved True Pointers palette", () => {
     expect(contrast(signal.ink, signal.ice)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(colors.crystalWhite, signal.deepBlood)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(signal.ink, colors.diamondFrost)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(colors.crystalWhite, signal.onyx)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(colors.glacierBlue, signal.onyx)).toBeGreaterThanOrEqual(4.5);
   });
 
   it("exposes every token as a CSS variable", () => {

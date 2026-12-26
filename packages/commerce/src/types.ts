@@ -66,8 +66,15 @@ export type CartLine = {
   productTitle: string;
   productHandle: string;
   selectedOptions: SelectedOption[];
+  /** Shopify's line cost before discounts. */
+  listTotal: Money;
   total: Money;
   image: ImageAsset | null;
+};
+
+export type CartDiscountCode = {
+  code: string;
+  applicable: boolean;
 };
 
 export type Cart = {
@@ -75,6 +82,9 @@ export type Cart = {
   checkoutUrl: string;
   totalQuantity: number;
   subtotal: Money;
+  /** Shopify's cart cost after discounts, before shipping. */
+  total: Money;
+  discountCodes: CartDiscountCode[];
   lines: CartLine[];
 };
 
@@ -90,9 +100,6 @@ export type CommerceSuccess<T> = {
 };
 
 export type CommerceResult<T> = CommerceSuccess<T> | CommerceFailure;
-
-export type CatalogSnapshot =
-  { state: "unavailable" } | { state: "live"; legacy: Product | null; flawless: Product | null };
 
 export type CartLineInput = {
   merchandiseId: string;

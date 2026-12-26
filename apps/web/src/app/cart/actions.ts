@@ -5,70 +5,72 @@ import { revalidatePath } from "next/cache";
 import {
   CUSTOMER_CART_ERROR,
   CUSTOMER_CHECKOUT_ERROR,
-  CUSTOMER_CONFIGURATION_UNAVAILABLE,
-  CUSTOMER_KIT_UNAVAILABLE,
   CUSTOMER_UNAVAILABLE,
-  findPurchasableVariant,
+  hasDiscountCode,
   isCartLineId,
-  isVariantId,
-  legacyKitOffer,
   normalizeQuantity,
+  resolveVariant,
+  selectionMessage,
 } from "@truepointers/commerce";
 import type { Cart, CommerceResult } from "@truepointers/commerce";
 import type { StorefrontClient } from "@truepointers/commerce/shopify";
 import { isTrustedCheckoutUrl } from "@truepointers/commerce/shopify";
 import { idleActionState, type ActionState } from "@/lib/action-state";
-import { getCatalog } from "@/lib/catalog";
+import { getProduct } from "@/lib/catalog";
 import { currentCartId, getCart, saveCartId } from "@/lib/cart";
 import { getStorefront } from "@/lib/shopify";
-
-async function addVariants(
-  client: StorefrontClient,
-  cartId: string | null,
-  variantIds: string[],
-): Promise<CommerceResult<Cart>> {
-  const [first, ...rest] = variantIds;
-  if (!first) return { ok: false, code: "not_purchasable", message: CUSTOMER_KIT_UNAVAILABLE };
-  const result = cartId
-    ? await client.addLines(cartId, [{ merchandiseId: first, quantity: 1 }])
-    : await client.createCart(first, 1);
-  if (!result.ok || rest.length === 0) return result;
-  const added = await client.addLines(
-    result.data.id,
-    rest.map((merchandiseId) => ({ merchandiseId, quantity: 1 })),
-  );
-  return added.ok ? added : result;
-}
+import { savedVoucher } from "@/lib/voucher";
 
 export async function addToCart(_state: ActionState, formData: FormData): Promise<ActionState> {
-  const intent = String(formData.get("intent") ?? "cart");
-  const catalog = await getCatalog();
-  if (catalog.state !== "live") return { error: CUSTOMER_UNAVAILABLE };
+  const payLater = formData.get("intent") === "pay-later";
+  const product = await getProduct(String(formData.get("handle") ?? ""));
+  if (!product) return { error: CUSTOMER_UNAVAILABLE };
 
-  let variantIds: string[] = [];
-  if (intent === "kit" || intent === "pay-later-kit") {
-    const kit = legacyKitOffer(catalog.legacy, String(formData.get("stone-size") || "") || null);
-    if (!kit.ready) return { error: CUSTOMER_KIT_UNAVAILABLE };
-    variantIds = kit.variants.map((variant) => variant.id);
-  } else {
-    const variantId = String(formData.get("variantId") ?? "");
-    if (!isVariantId(variantId)) return { error: CUSTOMER_CONFIGURATION_UNAVAILABLE };
-    const decision = findPurchasableVariant([catalog.legacy, catalog.flawless], variantId);
-    if (!decision.ok) return { error: decision.message };
-    variantIds = [variantId];
-  }
+  // The choice is resolved again here so a stale page can never buy a sold-out variant.
+  const selection = {
+    stoneSize: String(formData.get("stone-size") ?? "") || null,
+    chainLength: String(formData.get("chain-length") ?? "") || null,
+  };
+  const resolution = resolveVariant(product, selection);
+  if (resolution.status !== "available") return { error: selectionMessage(product, selection) };
 
   const client = await getStorefront();
-  const result = await addVariants(client, (await currentCartId()) ?? null, variantIds);
+  const result = await placeInCart(client, {
+    cart: await getCart(),
+    variantId: resolution.variant.id,
+    voucher: await savedVoucher(),
+    payLater,
+  });
   if (!result.ok) return { error: result.message };
   await saveCartId(result.data.id);
-  if (
-    (intent === "pay-later" || intent === "pay-later-kit") &&
-    isTrustedCheckoutUrl(result.data.checkoutUrl)
-  ) {
+  if (payLater && isTrustedCheckoutUrl(result.data.checkoutUrl)) {
     redirect(result.data.checkoutUrl);
   }
   redirect("/cart");
+}
+
+async function placeInCart(
+  client: StorefrontClient,
+  {
+    cart,
+    variantId,
+    voucher,
+    payLater,
+  }: { cart: Cart | null; variantId: string; voucher: string | null; payLater: boolean },
+): Promise<CommerceResult<Cart>> {
+  if (!cart) return client.createCart(variantId, 1, voucher ? [voucher] : []);
+  // Returning from checkout and pressing pay later again must not add a second necklace.
+  const alreadyAdded = cart.lines.some((line) => line.merchandiseId === variantId);
+  const result: CommerceResult<Cart> =
+    payLater && alreadyAdded
+      ? { ok: true, data: cart }
+      : await client.addLines(cart.id, [{ merchandiseId: variantId, quantity: 1 }]);
+  if (!result.ok || !voucher || hasDiscountCode(result.data, voucher)) return result;
+  const discounted = await client.setDiscountCodes(result.data.id, [
+    ...result.data.discountCodes.map((discount) => discount.code),
+    voucher,
+  ]);
+  return discounted.ok ? discounted : result;
 }
 
 export async function updateLine(_state: ActionState, formData: FormData): Promise<ActionState> {

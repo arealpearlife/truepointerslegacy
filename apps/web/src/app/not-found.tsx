@@ -2,10 +2,10 @@ import Link from "next/link";
 
 export default function NotFound() {
   return (
-    <main id="main">
+    <main id="main" className="container">
       <h1>Page not found</h1>
       <p>
-        <Link href="/">Return to Legacy</Link>
+        <Link href="/">View the necklace</Link>
       </p>
     </main>
   );

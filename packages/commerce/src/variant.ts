@@ -5,7 +5,7 @@ import {
   CUSTOMER_UNAVAILABLE,
   STONE_SIZE,
 } from "./store";
-import type { Product, Resolution, Selection, Variant } from "./types";
+import type { Money, Product, Resolution, Selection, Variant } from "./types";
 
 export function optionValues(product: Product, name: string): string[] {
   return product.options.find((option) => option.name === name)?.values ?? [];
@@ -24,11 +24,7 @@ export function resolveVariant(product: Product, selection: Selection): Resoluti
   if (!sizes.includes(selection.stoneSize) || !lengths.includes(selection.chainLength)) {
     return { status: "invalid" };
   }
-  const matches = product.variants.filter(
-    (variant) =>
-      selectedOption(variant, STONE_SIZE) === selection.stoneSize &&
-      selectedOption(variant, CHAIN_LENGTH) === selection.chainLength,
-  );
+  const matches = matchingVariants(product, selection);
   if (matches.length > 1) {
     return { status: "ambiguous" };
   }
@@ -39,30 +35,41 @@ export function resolveVariant(product: Product, selection: Selection): Resoluti
   return { status: "available", variant };
 }
 
-export function isVariantId(value: string): boolean {
-  return /^gid:\/\/shopify\/ProductVariant\/\d+$/.test(value);
+/** True when nothing matching the given part of a selection can be bought. */
+export function isSoldOut(product: Product, selection: Selection): boolean {
+  return !matchingVariants(product, selection).some((variant) => variant.availableForSale);
 }
 
-export function findPurchasableVariant(products: Array<Product | null>, variantId: string) {
-  if (!isVariantId(variantId)) {
-    return {
-      ok: false as const,
-      code: "not_purchasable" as const,
-      message: CUSTOMER_CONFIGURATION_UNAVAILABLE,
-    };
+/** The price shared by every variant, or null when Shopify's prices differ. */
+export function singlePrice(product: Product): Money | null {
+  const [first, ...rest] = product.variants;
+  if (!first) return null;
+  const same = rest.every(
+    (variant) =>
+      variant.price.cents === first.price.cents &&
+      variant.price.currencyCode === first.price.currencyCode,
+  );
+  return same ? first.price : null;
+}
+
+/** The cheapest variant's price, for a "From" price when variants differ. */
+export function lowestPrice(product: Product): Money | null {
+  return product.variants.reduce<Money | null>(
+    (low, { price }) => (low === null || price.cents < low.cents ? price : low),
+    null,
+  );
+}
+
+/** The selected variant's price, falling back to the one price every variant shares. */
+export function displayPrice(product: Product, selection: Selection): Money | null {
+  const resolution = resolveVariant(product, selection);
+  if (
+    (resolution.status === "available" || resolution.status === "unavailable") &&
+    resolution.variant
+  ) {
+    return resolution.variant.price;
   }
-  const matches = products
-    .filter((product): product is Product => product !== null)
-    .flatMap((product) => product.variants.filter((variant) => variant.id === variantId));
-  const variant = matches[0];
-  if (matches.length !== 1 || !variant?.availableForSale) {
-    return {
-      ok: false as const,
-      code: "not_purchasable" as const,
-      message: CUSTOMER_CONFIGURATION_UNAVAILABLE,
-    };
-  }
-  return { ok: true as const, data: variant };
+  return singlePrice(product);
 }
 
 export function selectionMessage(product: Product | null, selection: Selection): string | null {
@@ -71,4 +78,12 @@ export function selectionMessage(product: Product | null, selection: Selection):
   if (resolution.status === "incomplete") return CUSTOMER_SELECT_CONFIGURATION;
   if (resolution.status === "available") return null;
   return CUSTOMER_CONFIGURATION_UNAVAILABLE;
+}
+
+function matchingVariants(product: Product, selection: Selection): Variant[] {
+  return product.variants.filter(
+    (variant) =>
+      (!selection.stoneSize || selectedOption(variant, STONE_SIZE) === selection.stoneSize) &&
+      (!selection.chainLength || selectedOption(variant, CHAIN_LENGTH) === selection.chainLength),
+  );
 }

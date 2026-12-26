@@ -112,6 +112,7 @@ export const storePolicies: Record<PolicySlug, StorePolicy> = {
       {
         paragraphs: [
           "True Pointers collects the name, email, shipping address, and order details needed to sell and ship a chain. Payment details stay with Shopify. We do not store raw card numbers.",
+          "If you join a waiting list, we keep your email in Shopify and use it to send your voucher and news about the release. Resend delivers those emails. You can unsubscribe at any time.",
           "We use that information to fulfill orders, prevent fraud, and answer support. We do not sell your personal information.",
           "Shopify, Vercel, and similar processors may see the data required to run checkout and the site. You can email support to ask what we hold or to request a correction.",
         ],

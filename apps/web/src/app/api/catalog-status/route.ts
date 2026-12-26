@@ -1,13 +1,7 @@
-import { getCatalog } from "@/lib/catalog";
+import { PRODUCT_HANDLE } from "@truepointers/commerce";
+import { getProduct } from "@/lib/catalog";
 
 export async function GET() {
-  const catalog = await getCatalog();
-  if (catalog.state !== "live") {
-    return Response.json({ state: "unavailable", legacy: false, flawless: false });
-  }
-  return Response.json({
-    state: "live",
-    legacy: catalog.legacy !== null,
-    flawless: catalog.flawless !== null,
-  });
+  const listed = (await getProduct(PRODUCT_HANDLE)) !== null;
+  return Response.json({ state: listed ? "live" : "unavailable" });
 }

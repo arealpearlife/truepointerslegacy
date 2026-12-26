@@ -1,94 +1,60 @@
 import { discoveryEntries } from "./discovery";
-import { announcementIncentives, housePrivileges } from "./incentives";
+import { waitlistCopy } from "./waitlist";
 
 export const marketing = {
-  eyebrow: "TRUE POINTERS PRESENTS",
-  heroTitle: "LEGACY",
-  legacyName: "LEGACY TENNIS CHAIN",
-  flawlessName: "FLAWLESS TENNIS CHAIN",
-  mottoLead: "HITS",
-  motto: "LAST FOREVER.",
-  plateLead: "HITS",
-  plateMotto: "LAST FOREVER.",
-  iceLine: "THE EARLY 2000s. REIMAGINED.",
-  heroBody:
-    "With a growing demand for classic styles and brands, we came to deliver the final touch — the ice that froze an era in time.",
-  shopLegacy: "WEAR LEGACY",
-  shopKit: "THE LEGACY SET",
-  navChain: "The Chain",
-  navSet: "The Set",
-  navDrop: "The Drop",
-  navFlawless: "Flawless",
-  navTray: "Tray",
-  wearThisIce: "Wear this ice",
-  desireFit: "COMPLETE THE FIT WITH A LEGACY CHAIN. WATCH THEM REMEMBER.",
-  desireFlawless: "HARDER ICE. SAME DROP.",
-  desireWear: "Take any Y2K fit to the next level.",
-  fitEyebrow: "On you",
-  fitTitle: "WHERE IT HITS",
-  fitLead: "Complete the fit with a Legacy chain. Watch them remember.",
-  trayTitle: "Your tray",
-  footerTag: "Hits last forever.",
-  flawlessUpgrade: "FLAWLESS UPGRADE",
-  payLaterFlawless: "WEAR FLAWLESS",
-  flawlessHeading: "GO FLAWLESS.",
-  flawlessLine: "SAME LEGACY SHAPE. HARDER ICE.",
-  flawlessBody:
-    "Same extra-long drop. Hand-set stones. Flawless clarity shine that passes the diamond tester.",
-  modalTitle: "WANT TO GO FLAWLESS?",
-  modalBody: "Same drop. Harder ice. VVS shine that passes the diamond tester. Your call.",
-  collectionTitle: "THE LEGACY COLLECTION",
-  collectionLede: "3 sizes. 3 lengths. Pick one — or mix n match to unlock a free gift.",
-  collectionStory:
-    "The extra-long tennis chain that dominated the early 2000s, built again for now.",
-  collectionMeta: "3 sizes · 3 lengths",
-  craftLine: "Stone set by hand on a custom extra-long mold. Made to be worn every day.",
-  replacePromise: "If the ice fails, we replace it.",
-  usShipLine: "US orders of $500 or more ship free.",
-  intlShipLine: "International orders of $1,000 or more ship free.",
-  usGiftLine: "Orders of $1,000 or more include a complimentary Legacy chain of your choice.",
-  careLine: "Orders of $500 or more include five years of replacements, cleaning, and repair.",
-  keepLegacy: "KEEP IT LEGACY",
-  fromPrice: "FLAWLESS LEGACY CHAINS FROM $979.",
+  name: "Legacy Jesus Pendant Necklace",
+  lede: "The chain and the pendant, all in one. One price for every stone size and length.",
+  heroAction: "Choose your size",
+  partsTitle: "Chain + pendant, all in one",
+  chainPart: "The chain",
+  chainPartNote: "Extended tennis chain in 40, 44, or 48 inches.",
+  pendantPart: "The pendant",
+  pendantPartNote: "Iced Jesus pendant with a polished face.",
+  buyTitle: "Choose your size",
+  buyLede: "Your chain arrives with the pendant. Pick the stone size and length you want.",
+  chainLede: "The chain on its own. The Jesus pendant is not included.",
+  from: "From",
+  priceNote: "Plus shipping and taxes, shown at checkout.",
+  stoneLabel: "Stone size",
+  stoneHelp: "How wide the chain looks. A bigger stone makes a bolder line.",
+  lengthLabel: "Chain length",
+  lengthHelp: "How low it hangs. A longer chain sits lower.",
+  choose: "Select",
+  soldOut: "Sold out",
   addToCart: "Add to cart",
-  payLaterCta: "Pay later at checkout",
-  payLaterEyebrow: "BUY NOW, PAY LATER",
-  payLaterTitle: "FLAWLESS",
-  payLaterLine: "Flawless shine. Every wear.",
-  flawlessKicker: "THE UPGRADE",
-  flawlessHeat: "The one they ask for.",
-  flawlessPlateLead: "HARDER",
-  flawlessPlateShine: "ICE.",
-  payLaterWhisper: "Buy now, pay later",
-  payLaterBody:
-    "Same extra-long drop. Hand-set ice with flawless clarity shine that passes the diamond tester. Shop Pay, Klarna, and Afterpay appear at Shopify checkout.",
-  payLaterCheckoutNote: "Pay later options appear at Shopify checkout.",
-  payLaterEase: "Shop Pay, Klarna, and Afterpay wait at checkout.",
-  kitTitle: "THE LEGACY SET",
-  kitLine: "THREE LENGTHS. MORE ICE.",
-  kitBody: "40, 44, and 48. Same stone. Wear them in turn.",
-  kitCta: "Add the Legacy set",
-  kitPayLaterCta: "Pay later on the set",
-  houseCourtesyTitle: "A courtesy of the house",
-  houseCourtesyLead: "Spend with the house. Leave with more.",
-  emptyCart: "Your tray is empty. The ice is waiting.",
-  checkoutPayLater: "Take it home · pay later is inside",
-  close: "Close",
+  adding: "Adding",
+  payLaterCta: "Buy now, pay later",
+  payLaterNote: "Choose your plan at checkout.",
+  photoNote: "Shown in 44 inches.",
+  returns: "15-day returns",
+  shipping: "Shipping rates",
+  care: "Care",
+  cartTitle: "Your cart",
+  emptyCart: "Your cart is empty.",
+  backToNecklace: "View the necklace",
+  voucher: "Voucher",
+  discount: "Discount",
+  cartTotal: "Total before shipping and taxes",
+  checkout: "Check out",
+  openingCheckout: "Opening checkout",
+  motto: "Hits last forever.",
 } as const;
+
+/** One short, factual line per choice. Shown only after that choice is made. */
+export const choiceNotes: Readonly<Record<string, string>> = {
+  "3 mm": "The slimmest line of the three.",
+  "4 mm": "The middle size. Fuller than 3 mm.",
+  "5 mm": "The widest line of the three.",
+  "40 inches": "The shortest of the three. Sits highest.",
+  "44 inches": "The middle length.",
+  "48 inches": "The longest of the three. Hangs lowest.",
+};
 
 export const PAY_LATER_METHODS = [
   { id: "shop-pay", label: "Shop Pay" },
   { id: "klarna", label: "Klarna" },
   { id: "afterpay", label: "Afterpay" },
 ] as const;
-
-export const publicDetails = {
-  legacy: "Hand-set VVS shine. Extra-long custom mold. If the ice fails, we replace it.",
-  flawless:
-    "Hand-set flawless clarity shine. Passes the diamond tester. Same extra-long drop. If the ice fails, we replace it.",
-} as const;
-
-export const disclosures = publicDetails;
 
 const bannedPublicLanguage = [
   /\bcz\b/i,
@@ -107,13 +73,9 @@ export function hasBannedPublicLanguage(value: string): boolean {
 export function marketingViolations(): string[] {
   return [
     ...Object.entries(marketing),
-    ...Object.entries(publicDetails),
+    ...Object.entries(choiceNotes),
+    ...Object.entries(waitlistCopy),
     ...discoveryEntries(),
-    ...housePrivileges.flatMap((item) => [
-      [`${item.id}.offer`, item.offer] as const,
-      [`${item.id}.whisper`, item.whisper] as const,
-    ]),
-    ...announcementIncentives.map((line, index) => [`announcement.${index}`, line] as const),
   ]
     .filter(([, value]) => hasBannedPublicLanguage(value))
     .map(([key]) => key);

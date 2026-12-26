@@ -5,6 +5,7 @@ import {
   isTrustedCheckoutUrl,
   parseCartPayload,
   parseProductData,
+  type CartMutationField,
 } from "./parse";
 
 export { isTrustedCheckoutUrl };
@@ -13,12 +14,13 @@ const CART_FIELDS = `
   id
   checkoutUrl
   totalQuantity
-  cost { subtotalAmount { amount currencyCode } }
+  cost { subtotalAmount { amount currencyCode } totalAmount { amount currencyCode } }
+  discountCodes { code applicable }
   lines(first: 50) {
     nodes {
       id
       quantity
-      cost { totalAmount { amount currencyCode } }
+      cost { subtotalAmount { amount currencyCode } totalAmount { amount currencyCode } }
       merchandise {
         __typename
         ... on ProductVariant {
@@ -80,10 +82,15 @@ export type StorefrontConfig = {
 export type StorefrontClient = {
   productByHandle(handle: string): Promise<CommerceResult<Product | null>>;
   getCart(cartId: string): Promise<CommerceResult<Cart | null>>;
-  createCart(variantId: string, quantity: number): Promise<CommerceResult<Cart>>;
+  createCart(
+    variantId: string,
+    quantity: number,
+    discountCodes?: string[],
+  ): Promise<CommerceResult<Cart>>;
   addLines(cartId: string, lines: CartLineInput[]): Promise<CommerceResult<Cart>>;
   updateLines(cartId: string, lines: CartLineUpdate[]): Promise<CommerceResult<Cart>>;
   removeLines(cartId: string, lineIds: string[]): Promise<CommerceResult<Cart>>;
+  setDiscountCodes(cartId: string, discountCodes: string[]): Promise<CommerceResult<Cart>>;
 };
 
 export function createStorefrontClient(config: StorefrontConfig): StorefrontClient {
@@ -136,13 +143,13 @@ export function createStorefrontClient(config: StorefrontConfig): StorefrontClie
         (data) => parseCartPayload(data, "cart"),
       );
     },
-    createCart(variantId, quantity) {
+    createCart(variantId, quantity, discountCodes = []) {
       return cartMutation(
         request,
         "mutation CartCreate($input: CartInput!) { cartCreate(input: $input) { cart { " +
           CART_FIELDS +
           " } userErrors { field message } } }",
-        { input: { lines: [{ merchandiseId: variantId, quantity }] } },
+        { input: { lines: [{ merchandiseId: variantId, quantity }], discountCodes } },
         "cartCreate",
       );
     },
@@ -168,6 +175,14 @@ export function createStorefrontClient(config: StorefrontConfig): StorefrontClie
         `mutation CartLinesRemove($cartId: ID!, $lineIds: [ID!]!) { cartLinesRemove(cartId: $cartId, lineIds: $lineIds) { cart { ${CART_FIELDS} } userErrors { field message } } }`,
         { cartId, lineIds },
         "cartLinesRemove",
+      );
+    },
+    setDiscountCodes(cartId, discountCodes) {
+      return cartMutation(
+        request,
+        `mutation CartDiscountCodesUpdate($cartId: ID!, $discountCodes: [String!]!) { cartDiscountCodesUpdate(cartId: $cartId, discountCodes: $discountCodes) { cart { ${CART_FIELDS} } userErrors { field message } } }`,
+        { cartId, discountCodes },
+        "cartDiscountCodesUpdate",
       );
     },
   };
@@ -204,7 +219,7 @@ async function cartMutation(
   ) => Promise<CommerceResult<T>>,
   query: string,
   variables: Record<string, unknown>,
-  field: "cartCreate" | "cartLinesAdd" | "cartLinesUpdate" | "cartLinesRemove",
+  field: CartMutationField,
 ): Promise<CommerceResult<Cart>> {
   const result = await request(query, variables, (data) => parseCartPayload(data, field));
   if (!result.ok) return result;

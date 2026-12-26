@@ -16,7 +16,7 @@ export default async function PolicyPage({ params }: { params: Promise<{ policy:
   const page = policyBySlug(policy);
   if (!page) notFound();
   return (
-    <main id="main" className="policy">
+    <main id="main" className="policy container">
       <h1>{page.title}</h1>
       {page.sections.map((section) => (
         <section key={section.heading ?? section.paragraphs[0]}>

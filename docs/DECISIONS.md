@@ -15,6 +15,33 @@ Record decisions here before they become expensive to reverse.
 
 ## Accepted decisions
 
+### ADR-024: Chain and pendant sell as one deal, chains stay unlisted
+
+- **Status:** accepted
+- **Date:** 2026-12-26
+- **Context:** The owner wants the site designed around one deal, the chain and pendant together, while chains on their own stay for sale without being shown.
+- **Decision:** The home page opens with the complete piece, then the chain and the pendant side by side, then the sign-up or purchase section. The two existing Shopify chains keep a page at `/products/<handle>` with the same dropdowns and cart. Nothing on the site links to them, they are left out of the sitemap, and they are marked noindex. Vouchers are limited in Shopify to the pendant necklace. The hero images are generated from the owner's pendant picture and chain footage and served from `public/media`.
+- **Alternatives:** Remove the chains from sale, or list them below the deal.
+- **Consequence:** Unlisted is not private: anyone with the link can buy. The necklace must exist in Shopify, at least as a draft, before the waiting list opens, and the Shopify app also needs `read_products`. Replace the generated images with photos of the finished piece when they exist. The `/products/*` redirect in ADR-022 no longer applies.
+
+### ADR-023: The waiting list issues the first 10 vouchers
+
+- **Status:** accepted
+- **Date:** 2026-12-26
+- **Context:** The owner wants an official Jesus piece waiting list. Joining replaces "first 10 orders" as the way to earn $99 off, and the voucher must arrive by email from legacybytp.com.
+- **Decision:** The home page shows the waiting list until Shopify publishes the necklace. Members are Shopify customers with the tag `jesus-piece-waitlist`. The first 10 each get their own single-use Shopify discount. Each place has one fixed code derived from a server secret, and Shopify refuses duplicate codes, so the limit holds without a database. Resend sends the email. The emailed link saves the code in an httpOnly cookie and the cart applies it.
+- **Alternatives:** One shared code, which can be passed around; a waitlist database, which would duplicate customer records; Shopify Flow, which has no dependable count of the first 10.
+- **Consequence:** The server now holds Shopify Admin credentials limited to customers and discounts. They are never sent to a client. Codes are not tied to an email at checkout, so a member can give theirs away, but each works once. The waiting list shows the approved $389 before Shopify publishes a variant, an exception to ADR-005. This replaces the `FIRST10` code in ADR-022. Setup is in `WAITLIST.md`.
+
+### ADR-022: One listing, one price
+
+- **Status:** accepted
+- **Date:** 2026-12-26
+- **Context:** The owner found the shop was losing new customers to choice: two editions, eighteen variants, many clips, a popup, and spend rewards. There is now one offer, an extended tennis necklace with a Jesus pendant.
+- **Decision:** The home page is the only listing. It has a stone size dropdown, a chain length dropdown, Add to cart, and Buy now, pay later. Every combination is $389 before shipping and taxes, and Shopify stock decides what is sold out. Nothing is preselected. The launch offer is set by ADR-023. The page and cart carry no spend rewards, popup, ticker, or frost effects. `/flawless`, `/the-drop`, and `/products/*` redirect home with temporary redirects.
+- **Alternatives:** Keep the old products on secondary pages.
+- **Consequence:** This supersedes ADR-008, ADR-009, ADR-011, ADR-017, ADR-018, ADR-019, and ADR-020, the `/the-drop` page in ADR-021, the poster and varsity fonts in ADR-006, and the `/flawless` page in ADR-013.
+
 ### ADR-021: Search finds Legacybytp, not a stuffed catalog
 
 - **Status:** accepted

@@ -1,7 +1,6 @@
 export type {
   Cart,
   CartLine,
-  CatalogSnapshot,
   CommerceResult,
   ImageAsset,
   VideoAsset,
@@ -13,58 +12,59 @@ export type {
 } from "./types";
 export {
   PAY_LATER_METHODS,
-  disclosures,
+  choiceNotes,
   hasBannedPublicLanguage,
   marketing,
   marketingViolations,
-  publicDetails,
 } from "./brand";
-export {
-  SEARCH_KEYWORDS,
-  discovery,
-  discoveryEntries,
-  discoveryText,
-  searchTopics,
-} from "./discovery";
+export { SEARCH_KEYWORDS, discovery, discoveryEntries } from "./discovery";
 export { formatMoney, parseMoney } from "./money";
 export {
   APPROVED_CHAIN_LENGTHS,
   APPROVED_STONE_SIZES,
+  CHAIN_HANDLES,
   CHAIN_LENGTH,
   CUSTOMER_CART_ERROR,
   CUSTOMER_CHECKOUT_ERROR,
-  CUSTOMER_KIT_UNAVAILABLE,
   CUSTOMER_CONFIGURATION_UNAVAILABLE,
   CUSTOMER_SELECT_CONFIGURATION,
   CUSTOMER_UNAVAILABLE,
-  HANDLES,
   MAX_LINE_QUANTITY,
-  PRODUCT_TITLES,
+  PRODUCT_HANDLE,
+  PRODUCT_TITLE,
   STONE_SIZE,
   PUBLIC_SITE_HOST,
   PUBLIC_SITE_URL,
   STORE_DOMAIN,
   STOREFRONT_API_VERSION,
-  editionFromHandle,
+  isChainHandle,
 } from "./store";
-export type { Edition } from "./store";
 export {
-  findPurchasableVariant,
-  isVariantId,
+  displayPrice,
+  isSoldOut,
+  lowestPrice,
   optionValues,
   resolveVariant,
   selectedOption,
   selectionMessage,
+  singlePrice,
 } from "./variant";
+export { cartSavings, hasDiscountCode, voucherOfferFrom, voucherOfferLine } from "./voucher";
+export type { VoucherOffer } from "./voucher";
 export {
-  buildComparison,
-  configurationHref,
-  displayPrice,
-  flawlessStartingOffer,
-  materialStatement,
-  orderedVariants,
-} from "./comparison";
-export { loadStoreCatalog } from "./catalog";
+  VOUCHER_ALPHABET,
+  VOUCHER_LENGTH,
+  VOUCHER_LIMIT,
+  VOUCHER_PREFIX,
+  claimVoucher,
+  isVoucherCode,
+  normalizeEmail,
+  vouchersLeft,
+  waitlistCopy,
+} from "./waitlist";
+export { voucherEmail, welcomeEmail } from "./waitlist-email";
+export type { EmailMessage } from "./waitlist-email";
+export { loadListing } from "./catalog";
 export { isCartLineId, normalizeQuantity } from "./quantity";
 export {
   CARE_COVERAGE_YEARS,
@@ -83,15 +83,3 @@ export {
   storePolicies,
 } from "./policies";
 export type { PolicySection, PolicySlug, ShippingZone, StorePolicy } from "./policies";
-export { announcementIncentives, housePrivileges, incentiveCopy } from "./incentives";
-export type { HousePrivilege } from "./incentives";
-export {
-  KIT_DEFAULT_STONE,
-  TARGET_ORDER_AMOUNT,
-  expectedKitTotal,
-  legacyKitOffer,
-  offerCopy,
-  spendProgress,
-  sumMoney,
-} from "./offers";
-export type { LegacyKitOffer, SpendProgress } from "./offers";

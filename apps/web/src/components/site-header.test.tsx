@@ -3,17 +3,12 @@ import { render, screen } from "@testing-library/react";
 import { SiteHeader } from "./site-header";
 
 describe("Site header", () => {
-  it("keeps the cart on its own control so the phone masthead can sit off-center", () => {
+  it("offers only the way home and the cart", () => {
     render(<SiteHeader cartCount={2} />);
-    const cart = screen.getByRole("link", { name: /cart/i });
-    expect(cart).toHaveClass("cart-link");
-    expect(cart.closest("nav")).toBeNull();
+    expect(screen.getAllByRole("link")).toHaveLength(2);
+    expect(screen.getByLabelText("True Pointers Legacy home")).toHaveAttribute("href", "/");
+    const cart = screen.getByRole("link", { name: "Cart 2" });
+    expect(cart).toHaveAttribute("href", "/cart");
     expect(cart).toHaveTextContent("2");
-    expect(screen.getByLabelText("True Pointers home")).toHaveClass("wordmark");
-    expect(screen.getByRole("link", { name: "The Chain" })).toHaveAttribute(
-      "href",
-      "/products/true-pointers-legacy-extended-tennis-chain",
-    );
-    expect(screen.getByRole("link", { name: "The Drop" })).toHaveAttribute("href", "/the-drop");
   });
 });

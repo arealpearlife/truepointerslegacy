@@ -14,6 +14,7 @@ export const signal = {
   iceGlow: "#6FD8FF",
   deepBlood: "#4A0414",
   ink: "#14060A",
+  onyx: "#101012",
 } as const;
 
 export const cssVariables = `:root {
@@ -29,4 +30,5 @@ export const cssVariables = `:root {
   --color-ice-glow: ${signal.iceGlow};
   --color-deep-blood: ${signal.deepBlood};
   --color-ink: ${signal.ink};
+  --color-onyx: ${signal.onyx};
 }`;

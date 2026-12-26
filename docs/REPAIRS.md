@@ -2,6 +2,33 @@
 
 Use this changelog for defects corrected after development begins.
 
+## The deal was not clear from the page
+
+- **Date:** 2026-12-26
+- **Area:** Home page, chain pages, vouchers
+- **Symptom:** One small photo did not show that the chain and pendant come together, and chains could no longer be bought on their own.
+- **Fix:** The home page opens with the complete piece and shows the chain and pendant as the two parts of one deal. Chains are for sale again by direct link only. Vouchers work only on the pendant necklace.
+- **Verification:** Deal, listing, cart, and voucher tests, plus format, lint, typecheck, and build.
+- **Release or commit:** One deal.
+
+## No way to join before release, and no voucher for the first 10
+
+- **Date:** 2026-12-26
+- **Area:** Home page, cart, email
+- **Symptom:** The necklace was not on sale yet and the page had nothing for an interested visitor to do.
+- **Fix:** The home page takes an email for the waiting list until release. The first 10 members get a single-use $99 voucher by email, and its button saves the discount to their cart. Joining again resends the same voucher.
+- **Verification:** Voucher limit, race, retry, email, form, and cart tests, plus format, lint, typecheck, and build.
+- **Release or commit:** Waiting list.
+
+## Too many necklaces and options for a new customer
+
+- **Date:** 2026-12-26
+- **Area:** Whole storefront
+- **Symptom:** A first visit met two editions, eighteen variants, several clips, a popup, and spend rewards before a clear way to buy.
+- **Fix:** The shop is one listing: the Legacy Jesus Pendant Necklace, with one photo, two dropdowns, Add to cart, and Buy now, pay later. Sold-out sizes are marked and cannot be chosen. The cart shows the discount and total Shopify returns. Pressing pay later twice no longer adds a second necklace. Old pages redirect home.
+- **Verification:** Listing, cart, cart action, launch offer, sitemap, and search data tests, plus format, lint, typecheck, and build.
+- **Release or commit:** One listing.
+
 ## Google could not find Legacybytp for the extra-long tennis necklace
 
 - **Date:** 2026-11-01

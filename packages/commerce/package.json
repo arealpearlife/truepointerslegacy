@@ -6,6 +6,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./shopify": "./src/shopify/client.ts",
+    "./shopify-admin": "./src/shopify/admin.ts",
     "./approval": "./src/approval.ts",
     "./testing": "./src/testing.ts"
   },

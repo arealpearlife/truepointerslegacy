@@ -3,10 +3,15 @@ import { render, screen } from "@testing-library/react";
 import { SiteFooter } from "./site-footer";
 
 describe("Site footer", () => {
-  it("uses Hits last forever under the wordmark", () => {
+  it("carries the motto and help links, and no other products", () => {
     render(<SiteFooter />);
     expect(screen.getByText("Hits last forever.")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "The Drop" })).toHaveAttribute("href", "/the-drop");
-    expect(screen.queryByText(/era that left a mark/i)).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Returns" })).toHaveAttribute(
+      "href",
+      "/policies/returns",
+    );
+    for (const link of screen.getAllByRole("link")) {
+      expect(link.getAttribute("href")).toMatch(/^\/(support|policies\/)/);
+    }
   });
 });

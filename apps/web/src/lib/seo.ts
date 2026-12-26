@@ -1,12 +1,11 @@
-import { discovery, SEARCH_KEYWORDS } from "@truepointers/commerce";
+import { discovery, marketing, SEARCH_KEYWORDS, type Product } from "@truepointers/commerce";
+import { media } from "./media";
 import { publicSiteOrigin } from "./site";
 
 export const FACEBOOK_PAGE_URL = "https://www.facebook.com/profile.php?id=61596015515329";
 
 export const publicRoutes = [
   "/",
-  "/the-drop",
-  "/flawless",
   "/support",
   "/policies/shipping",
   "/policies/returns",
@@ -35,11 +34,13 @@ export function pageMetadata(input: { title: string; description: string; path: 
       siteName: discovery.siteName,
       title: input.title,
       description: input.description,
+      images: [{ url: media.share.src, alt: discovery.heroAlt }],
     },
     twitter: {
       card: "summary_large_image" as const,
       title: input.title,
       description: input.description,
+      images: [media.share.src],
     },
   };
 }
@@ -72,15 +73,27 @@ export function organizationGraph() {
   };
 }
 
-export function breadcrumbGraph(crumbs: readonly { name: string; path: string }[]) {
+/** Price and stock come from the Shopify product, never from site copy. */
+export function listingGraph(product: Product) {
   return {
     "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: crumbs.map((crumb, index) => ({
-      "@type": "ListItem",
-      position: index + 1,
-      name: crumb.name,
-      item: absoluteUrl(crumb.path),
+    "@type": "Product",
+    name: product.title,
+    description: marketing.lede,
+    image: product.images[0]?.url ?? absoluteUrl(media.share.src),
+    brand: { "@type": "Brand", name: "True Pointers" },
+    offers: product.variants.map((variant) => ({
+      "@type": "Offer",
+      name: variant.title,
+      price: variant.price.amount,
+      priceCurrency: variant.price.currencyCode,
+      availability: `https://schema.org/${variant.availableForSale ? "InStock" : "OutOfStock"}`,
+      url: absoluteUrl(),
     })),
   };
+}
+
+/** Escapes "<" so Shopify text can never close the script tag it is embedded in. */
+export function jsonLd(graph: unknown): string {
+  return JSON.stringify(graph).replaceAll("<", "\\u003c");
 }

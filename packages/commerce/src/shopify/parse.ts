@@ -2,6 +2,7 @@ import { parseMoney } from "../money";
 import { PUBLIC_SITE_HOST, STORE_DOMAIN } from "../store";
 import type {
   Cart,
+  CartDiscountCode,
   CartLine,
   ImageAsset,
   Money,
@@ -17,10 +18,10 @@ export function parseProductData(data: unknown): Product | null {
   return parseProduct(record.product);
 }
 
-export function parseCartPayload(
-  data: unknown,
-  field: "cart" | "cartCreate" | "cartLinesAdd" | "cartLinesUpdate" | "cartLinesRemove",
-): Cart | null {
+export type CartMutationField =
+  "cartCreate" | "cartLinesAdd" | "cartLinesUpdate" | "cartLinesRemove" | "cartDiscountCodesUpdate";
+
+export function parseCartPayload(data: unknown, field: "cart" | CartMutationField): Cart | null {
   const record = recordOf(data, "cart data");
   const payload = field === "cart" ? record.cart : recordOf(record[field], field).cart;
   if (field !== "cart") {
@@ -137,8 +138,21 @@ function parseCart(value: unknown): Cart {
     checkoutUrl,
     totalQuantity: integerOf(record.totalQuantity, "total quantity"),
     subtotal: moneyOf(recordOf(record.cost, "cost").subtotalAmount),
+    total: moneyOf(recordOf(record.cost, "cost").totalAmount),
+    discountCodes: parseDiscountCodes(record.discountCodes),
     lines: nodesOf(record.lines, "lines").map(parseCartLine),
   };
+}
+
+function parseDiscountCodes(value: unknown): CartDiscountCode[] {
+  if (!Array.isArray(value)) throw new Error("Missing discount codes.");
+  return value.map((discount) => {
+    const record = recordOf(discount, "discount code");
+    return {
+      code: text(record.code, "discount code"),
+      applicable: booleanOf(record.applicable, "applicable"),
+    };
+  });
 }
 
 function parseCartLine(value: unknown): CartLine {
@@ -153,6 +167,7 @@ function parseCartLine(value: unknown): CartLine {
     productTitle: text(product.title, "line product title"),
     productHandle: text(product.handle, "line product handle"),
     selectedOptions: parseSelectedOptions(merchandise.selectedOptions),
+    listTotal: moneyOf(recordOf(record.cost, "line cost").subtotalAmount),
     total: moneyOf(recordOf(record.cost, "line cost").totalAmount),
     image: parseImage(merchandise.image),
   };
