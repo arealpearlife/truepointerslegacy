@@ -14,7 +14,7 @@ describe("Cart", () => {
     render(<CartView cart={pricedCart("applied")} />);
     expect(screen.getByText("Voucher")).toBeInTheDocument();
     expect(screen.getByText("−$99")).toBeInTheDocument();
-    expect(screen.getByText("$290")).toBeInTheDocument();
+    expect(screen.getByText("$126")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Check out" })).toBeEnabled();
     expect(screen.getByText(/Klarna/)).toBeInTheDocument();
     expect(screen.getByText(/Handcrafted\. Up to 30 days/)).toBeInTheDocument();
@@ -23,7 +23,7 @@ describe("Cart", () => {
   it("charges full price without comment once the voucher is used up", () => {
     render(<CartView cart={pricedCart("used-up")} />);
     expect(screen.queryByText("Voucher")).not.toBeInTheDocument();
-    expect(screen.getAllByText("$389")).toHaveLength(2);
+    expect(screen.getAllByText("$225")).toHaveLength(2);
   });
 
   it("points an empty cart back to the necklace", () => {

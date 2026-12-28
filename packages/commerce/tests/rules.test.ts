@@ -66,10 +66,10 @@ describe("the one listing", () => {
 
   it("shows one price before and after a choice", () => {
     const product = listing();
-    expect(formatMoney(singlePrice(product)!)).toBe("$389");
+    expect(formatMoney(singlePrice(product)!)).toBe("$225");
     for (const stoneSize of APPROVED_STONE_SIZES) {
       for (const chainLength of APPROVED_CHAIN_LENGTHS) {
-        expect(displayPrice(product, { stoneSize, chainLength })?.amount).toBe("389.00");
+        expect(displayPrice(product, { stoneSize, chainLength })?.amount).toBe("225.00");
       }
     }
   });
@@ -108,7 +108,7 @@ describe("voucher in the cart", () => {
   it("uses the amount Shopify took off", () => {
     const offer = voucherOfferFrom(pricedCart("applied"));
     expect(offer?.savings.amount).toBe("99.00");
-    expect(voucherOfferLine(offer!)).toBe("$99 off. $290 in your cart.");
+    expect(voucherOfferLine(offer!)).toBe("$99 off. $126 in your cart.");
   });
 
   it("disappears when the voucher is used up or missing", () => {

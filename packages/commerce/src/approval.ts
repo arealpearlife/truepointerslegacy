@@ -8,7 +8,7 @@ import type { Product } from "./types";
 import { resolveVariant } from "./variant";
 
 /** Owner-approved price for every stone size and length. An audit check, not a price source. */
-export const APPROVED_PRICE = "389.00";
+export const APPROVED_PRICE = "225.00";
 
 export type PriceMismatch = {
   stoneSize: StoneSize;

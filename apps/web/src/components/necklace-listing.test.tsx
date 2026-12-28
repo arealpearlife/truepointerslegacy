@@ -46,7 +46,7 @@ describe("Necklace listing", () => {
     ]);
     expect(screen.getByText("Iced Jesus Piece")).toBeInTheDocument();
     expect(screen.getByText("Chain included. Same price in every size.")).toBeInTheDocument();
-    expect(screen.getByText("$389")).toBeInTheDocument();
+    expect(screen.getByText("$225")).toBeInTheDocument();
     expect(screen.getByText(/Shop Pay · Klarna · Afterpay/)).toBeInTheDocument();
   });
 
@@ -92,7 +92,7 @@ describe("Necklace listing", () => {
 
   it("mentions the $99 only while Shopify honours it", () => {
     show(listing(), voucherOfferFrom(pricedCart("applied")));
-    expect(screen.getByText(/\$99 off\. \$290 in your cart/)).toBeInTheDocument();
+    expect(screen.getByText(/\$99 off\. \$126 in your cart/)).toBeInTheDocument();
   });
 
   it("stays quiet about a voucher that is used up", () => {
@@ -102,12 +102,12 @@ describe("Necklace listing", () => {
 
   it("shows a From price when sizes cost different amounts, then the exact price", () => {
     const chain = listing([]);
-    chain.variants[0] = { ...chain.variants[0]!, price: parseMoney("329.00", "USD") };
+    chain.variants[0] = { ...chain.variants[0]!, price: parseMoney("199.00", "USD") };
     show(chain);
-    expect(screen.getByText("From $329")).toBeInTheDocument();
+    expect(screen.getByText("From $199")).toBeInTheDocument();
     fireEvent.change(stone(), { target: { value: "4 mm" } });
     fireEvent.change(length(), { target: { value: "44 inches" } });
-    expect(screen.getByText("$389")).toBeInTheDocument();
+    expect(screen.getByText("$225")).toBeInTheDocument();
   });
 
   it("gives the delivery time beside the price", () => {

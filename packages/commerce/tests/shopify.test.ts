@@ -21,7 +21,7 @@ const productBody = {
             id: "gid://shopify/ProductVariant/1100",
             title: "3 mm / 40 inches",
             availableForSale: true,
-            price: { amount: "389.00", currencyCode: "USD" },
+            price: { amount: "225.00", currencyCode: "USD" },
             selectedOptions: [
               { name: "Stone size", value: "3 mm" },
               { name: "Chain length", value: "40 inches" },
@@ -39,8 +39,8 @@ const cart = {
   checkoutUrl: "https://rcvvv5-tk.myshopify.com/cart/c/abc?key=secret",
   totalQuantity: 1,
   cost: {
-    subtotalAmount: { amount: "389.00", currencyCode: "USD" },
-    totalAmount: { amount: "290.00", currencyCode: "USD" },
+    subtotalAmount: { amount: "225.00", currencyCode: "USD" },
+    totalAmount: { amount: "126.00", currencyCode: "USD" },
   },
   discountCodes: [{ code: "FIRST10", applicable: true }],
   lines: {
@@ -49,15 +49,15 @@ const cart = {
         id: "gid://shopify/CartLine/1",
         quantity: 1,
         cost: {
-          subtotalAmount: { amount: "389.00", currencyCode: "USD" },
-          totalAmount: { amount: "389.00", currencyCode: "USD" },
+          subtotalAmount: { amount: "225.00", currencyCode: "USD" },
+          totalAmount: { amount: "225.00", currencyCode: "USD" },
         },
         merchandise: {
           __typename: "ProductVariant",
           id: "gid://shopify/ProductVariant/1100",
           title: "3 mm / 40 inches",
           availableForSale: true,
-          price: { amount: "389.00", currencyCode: "USD" },
+          price: { amount: "225.00", currencyCode: "USD" },
           selectedOptions: [
             { name: "Stone size", value: "3 mm" },
             { name: "Chain length", value: "40 inches" },
@@ -87,7 +87,7 @@ describe("Shopify Storefront client", () => {
     });
     const result = await client.productByHandle("true-pointers-legacy-jesus-pendant-necklace");
     expect(result.ok).toBe(true);
-    if (result.ok && result.data) expect(result.data.variants[0]?.price.amount).toBe("389.00");
+    if (result.ok && result.data) expect(result.data.variants[0]?.price.amount).toBe("225.00");
     const headers = requestHeaders(fetchImpl);
     expect(headers.get("X-Shopify-Storefront-Access-Token")).toBeNull();
     expect(headers.get("Shopify-Storefront-Private-Token")).toBeNull();
@@ -158,7 +158,7 @@ describe("Shopify Storefront client", () => {
     expect(bodies[0].variables.input.discountCodes).toEqual(["FIRST10"]);
     expect(bodies[1].variables).toEqual({ cartId: cart.id, discountCodes: ["FIRST10"] });
     for (const result of [created, updated]) {
-      expect(result.ok && result.data.total.amount).toBe("290.00");
+      expect(result.ok && result.data.total.amount).toBe("126.00");
       expect(result.ok && result.data.discountCodes).toEqual([
         { code: "FIRST10", applicable: true },
       ]);

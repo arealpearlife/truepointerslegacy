@@ -15,7 +15,7 @@ Two chains are also for sale by direct link only. Keep both active in Shopify:
 | Handle   | `true-pointers-legacy-jesus-pendant-necklace`              |
 | Option 1 | `Stone size`: `3 mm`, `4 mm`, `5 mm`                       |
 | Option 2 | `Chain length`: `40 inches`, `44 inches`, `48 inches`      |
-| Price    | $389.00 for all nine variants, before shipping and taxes   |
+| Price    | $225.00 for all nine variants, before shipping and taxes   |
 | Stock    | 3 mm: 1, 2, 1. 4 mm: 1, 4, 1. Overselling on. 5 mm: 0, off |
 
 The handle, option names, and option values must match exactly. The site reads price and stock from Shopify, so a restock or price change needs no code change.

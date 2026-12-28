@@ -53,7 +53,7 @@ export function listing(soldOut: readonly StoneSize[] = ["5 mm"]): Product {
 /** A synthetic one-necklace cart, with or without a voucher in effect. */
 export function pricedCart(voucher: "applied" | "used-up" | "none" = "none"): Cart {
   const list = parseMoney(APPROVED_PRICE, "USD");
-  const paid = voucher === "applied" ? parseMoney("290.00", "USD") : list;
+  const paid = voucher === "applied" ? parseMoney("126.00", "USD") : list;
   return {
     id: "gid://shopify/Cart/synthetic",
     checkoutUrl: "https://rcvvv5-tk.myshopify.com/cart/c/synthetic",

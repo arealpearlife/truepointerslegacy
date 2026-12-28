@@ -15,6 +15,15 @@ Record decisions here before they become expensive to reverse.
 
 ## Accepted decisions
 
+### ADR-027: The Iced Jesus Piece is $225 before shipping
+
+- **Status:** accepted
+- **Date:** 2026-12-27
+- **Context:** The owner set a new selling price for the complete necklace.
+- **Decision:** Every necklace variant is $225.00 before shipping and taxes. `APPROVED_PRICE` matches that figure. The first 10 waitlist vouchers stay $99 off, so a voucher cart is $126 before shipping and taxes. Unlisted chains keep their own Shopify prices.
+- **Alternatives:** Keep $389, or change the voucher amount with the new price.
+- **Consequence:** Shopify remains the price authority. The waitlist still shows the approved price while the necklace is a draft. Update every necklace variant in Shopify to $225.00 so checkout matches the site.
+
 ### ADR-026: The shop sells the piece, not a story about the piece
 
 - **Status:** accepted

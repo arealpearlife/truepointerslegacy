@@ -2,6 +2,15 @@
 
 Use this changelog for defects corrected after development begins.
 
+## The necklace was still priced at $389
+
+- **Date:** 2026-12-27
+- **Area:** Listing, waitlist, cart, voucher email
+- **Symptom:** The Iced Jesus Piece still showed $389 before shipping.
+- **Fix:** The approved site price is $225 before shipping and taxes. The waitlist, listing fixtures, cart, and voucher email use that price. A $99 voucher now leaves $126. Shopify variant prices still have to match.
+- **Verification:** Listing, waitlist, cart, voucher, and email tests, plus format, lint, typecheck, and build.
+- **Release or commit:** Necklace price.
+
 ## The product name was still generic
 
 - **Date:** 2026-12-26

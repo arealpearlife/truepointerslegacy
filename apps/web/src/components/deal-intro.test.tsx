@@ -4,7 +4,7 @@ import { DealIntro } from "./deal-intro";
 
 describe("Deal intro", () => {
   it("shows the complete piece, its two parts, and one way forward", () => {
-    render(<DealIntro price="$389" action="Notify me" />);
+    render(<DealIntro price="$225" action="Notify me" />);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Iced Jesus Piece");
     expect(screen.getByText("Chain included. Same price in every size.")).toBeInTheDocument();
     expect(screen.queryByRole("heading", { level: 2 })).not.toBeInTheDocument();

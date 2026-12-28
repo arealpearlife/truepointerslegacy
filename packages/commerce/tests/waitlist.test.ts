@@ -94,7 +94,7 @@ describe("waiting list input and email", () => {
     for (const body of [email.text, email.html]) {
       expect(body).toContain(TEST_VOUCHER);
       expect(body).toContain(link);
-      expect(body).toMatch(/\$290 instead of \$389, plus shipping and taxes/);
+      expect(body).toMatch(/\$126 instead of \$225, plus shipping and taxes/);
       expect(hasBannedPublicLanguage(body)).toBe(false);
     }
     expect(welcomeEmail("https://www.legacybytp.com").text).not.toMatch(/\$99|Your code/);

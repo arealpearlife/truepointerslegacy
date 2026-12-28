@@ -14,7 +14,7 @@ function show(
   join.mockResolvedValue(result);
   render(
     <NecklaceWaitlist
-      price="$389"
+      price="$225"
       vouchersOpen={vouchersOpen}
       voucherSaved={voucherSaved}
       join={join}
@@ -35,7 +35,7 @@ describe("Necklace waiting list", () => {
     show({ error: null, joined: null });
     expect(screen.getAllByRole("textbox")).toHaveLength(1);
     expect(screen.getAllByRole("button")).toHaveLength(1);
-    expect(screen.getByText("$389")).toBeInTheDocument();
+    expect(screen.getByText("$225")).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent("Iced Jesus Piece");
     expect(screen.getByText("Chain included. Same price in every size.")).toBeInTheDocument();
     expect(screen.getByText(/First 10 get \$99 off/)).toBeInTheDocument();
