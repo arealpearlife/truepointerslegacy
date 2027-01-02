@@ -28,6 +28,8 @@ First create the necklace in Shopify as a draft, using `PRODUCT-CATALOG.md`. Vou
 | `WAITLIST_FROM_EMAIL`         | For example `True Pointers Legacy <vouchers@legacybytp.com>` |
 | `SHOPIFY_WEBHOOK_SECRET`      | Shopify webhook signing secret. Thank-you email uses it      |
 
+The order-payment webhook cannot use `legacybytp.com`, because Shopify blocks the shop's own domains. Point it at `https://truepointerslegacy.vercel.app/api/webhooks/orders-paid`.
+
 Until the draft exists and all five are set, the page says the piece is not available yet and shows no form.
 
 ## Release day

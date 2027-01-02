@@ -129,6 +129,7 @@ export const storePolicies: Record<PolicySlug, StorePolicy> = {
         paragraphs: [
           "By buying on legacybytp.com you agree to these terms and to Shopify’s checkout terms. You must be 18 or older, or use a parent or guardian’s account.",
           "Prices are in US dollars and do not include shipping or tax until checkout. We can refuse or cancel an order if an item is unavailable, a price is wrong, or a payment does not clear.",
+          "Questions: email support at realpearapp@icloud.com.",
           `The site and product photos are for selling the collection. Title stays with True Pointers until the order is paid and ships. Orders of $${dollars(US_GIFT_NECKLACE_THRESHOLD)} or more include a complimentary Legacy chain of your choice. Virginia law governs these terms.`,
         ],
       },

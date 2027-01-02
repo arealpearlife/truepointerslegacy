@@ -84,6 +84,9 @@ export function NecklaceListing({
             <p className="note">{marketing.deliveryNote}</p>
             <p className="note">{marketing.shippingFrom}</p>
             <p className="note">{marketing.support}</p>
+            {product && isSoldOut(product, { stoneSize: "5 mm", chainLength: null }) ? (
+              <p className="note">{marketing.soldOutAsk}</p>
+            ) : null}
             {voucherOffer ? <p className="voucher-note">{voucherOfferLine(voucherOffer)}</p> : null}
           </div>
         ) : null}

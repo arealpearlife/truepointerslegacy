@@ -1,4 +1,10 @@
-import { discovery, marketing, SEARCH_KEYWORDS, type Product } from "@truepointers/commerce";
+import {
+  SUPPORT_EMAIL,
+  discovery,
+  marketing,
+  SEARCH_KEYWORDS,
+  type Product,
+} from "@truepointers/commerce";
 import { media } from "./media";
 import { publicSiteOrigin } from "./site";
 
@@ -56,6 +62,7 @@ export function organizationGraph() {
         alternateName: [discovery.brandShort, "legacybytp.com"],
         url: absoluteUrl(),
         description: discovery.homeDescription,
+        email: SUPPORT_EMAIL,
         sameAs: [FACEBOOK_PAGE_URL],
         areaServed: "US",
       },

@@ -31,7 +31,7 @@ Record decisions here before they become expensive to reverse.
 - **Context:** The owner asked to open sales, put a discount box on the cart, apply TASTEMAKER for $99 off, and send a thank-you email after purchase.
 - **Decision:** The necklace is published. Shopify holds an active `TASTEMAKER` code for $99 off the necklace, so the cart is $126 before shipping and taxes. The cart applies that code when no waitlist voucher is saved, and the discount box can apply TASTEMAKER or a waitlist code. Shopify checkout stays the payment page. Shopify still sends the order confirmation. The site also sends a thank-you email through Resend when Shopify posts a signed `orders/paid` webhook.
 - **Alternatives:** Leave TASTEMAKER for the buyer to type, or rely only on Shopify's confirmation email.
-- **Consequence:** Anyone with the code gets $99 off. `SHOPIFY_WEBHOOK_SECRET` must be set, and the webhook URL must be `https://www.legacybytp.com/api/webhooks/orders-paid`.
+- **Consequence:** Anyone with the code gets $99 off. `SHOPIFY_WEBHOOK_SECRET` must be set. Shopify refuses a webhook URL on the shop domains, so the live order-payment webhook posts to `https://truepointerslegacy.vercel.app/api/webhooks/orders-paid`.
 
 ### ADR-027: The Iced Jesus Piece is $225 before shipping
 
@@ -56,7 +56,7 @@ Record decisions here before they become expensive to reverse.
 - **Status:** accepted
 - **Date:** 2026-12-26
 - **Context:** The first 10 sales use the last 10 units on hand. After that the manufacturer ships each order and expects delivery in about 14 days. The owner does not want the supplier named, and wants buyers told up to 30 days.
-- **Decision:** `DELIVERY_DAYS` is 30 and appears beside the price, in the cart, and in the shipping policy. The site names no shipping origin. It says each necklace is handcrafted, which the owner confirmed on this date. Shopify keeps selling 3 mm and 4 mm past zero stock; 5 mm stays sold out. US rates in ADR-014 stay the same and are described by delivery state.
+- **Decision:** `DELIVERY_DAYS` is 30 and appears beside the price, in the cart, and in the shipping policy. The site names no shipping origin. It says each necklace is handcrafted, which the owner confirmed on this date. ADR-029 later turned overselling off, so a size stops selling when its stock reaches zero. 5 mm stays sold out. US rates in ADR-014 stay the same and are described by delivery state.
 - **Alternatives:** Also say the pieces are not premade. Not used, because the first 10 are already made.
 - **Consequence:** A late order means contacting the buyer and offering a full refund. The shipping policy stored in Shopify must be updated to match.
 

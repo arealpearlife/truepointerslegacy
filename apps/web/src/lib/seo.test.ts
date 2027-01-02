@@ -30,10 +30,12 @@ describe("search metadata", () => {
     const house = organizationGraph()["@graph"][0] as {
       alternateName: string[];
       sameAs: string[];
+      email: string;
     };
     expect(absoluteUrl("/support")).toBe("https://www.legacybytp.com/support");
     expect(house.alternateName).toContain("Legacybytp");
     expect(house.sameAs).toEqual([FACEBOOK_PAGE_URL]);
+    expect(house.email).toBe("realpearapp@icloud.com");
   });
 
   it("tells search engines the Shopify price and that 5 mm is out of stock", () => {
