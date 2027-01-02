@@ -62,7 +62,8 @@ describe("Necklace listing", () => {
     show();
     expect(within(stone()).getByRole("option", { name: "5 mm (sold out)" })).toBeDisabled();
     expect(within(stone()).getByRole("option", { name: "4 mm" })).toBeEnabled();
-    expect(screen.getByText("5 mm is sold out. Email realpearapp@icloud.com.")).toBeInTheDocument();
+    expect(screen.queryByText(/5 mm is sold out/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Email realpearapp@icloud.com/i)).not.toBeInTheDocument();
   });
 
   it("does not explain the sizes", () => {

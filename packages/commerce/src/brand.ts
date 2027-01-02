@@ -11,7 +11,6 @@ export const marketing = {
   shippingFrom: "Shipping from $10.",
   aoShipping: "No shipping.",
   support: "Questions: realpearapp@icloud.com",
-  soldOutAsk: "5 mm is sold out. Email realpearapp@icloud.com.",
   heroAction: "Shop",
   chainPart: "Tennis chain",
   pendantPart: "Jesus piece",

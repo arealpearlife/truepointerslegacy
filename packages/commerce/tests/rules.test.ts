@@ -185,7 +185,6 @@ describe("public copy", () => {
     expect(marketing.materials).toBe("Steel. Lock clasp.");
     expect(marketing.shippingFrom).toBe("Shipping from $10.");
     expect(marketing.support).toBe("Questions: realpearapp@icloud.com");
-    expect(marketing.soldOutAsk).toBe("5 mm is sold out. Email realpearapp@icloud.com.");
     expect(marketing.localHoldNote).toMatch(/No shipping/);
     expect(marketing.localHoldMail).toBe("Email realpearapp@icloud.com");
     expect(marketing.aoShipping).toBe("No shipping.");

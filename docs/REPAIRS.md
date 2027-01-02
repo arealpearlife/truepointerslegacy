@@ -2,6 +2,15 @@
 
 Use this changelog for defects corrected after development begins.
 
+## The listing repeated the support email under a 5 mm sold-out note
+
+- **Date:** 2027-01-02
+- **Area:** Listing
+- **Symptom:** The listing already showed `Questions: realpearapp@icloud.com`, then repeated the same address in "5 mm is sold out. Email realpearapp@icloud.com."
+- **Fix:** That extra sold-out email line is gone. The Width dropdown still lists 5 mm as sold out.
+- **Verification:** Listing and marketing tests, plus format, lint, typecheck, and build.
+- **Release or commit:** Listing sold-out copy.
+
 ## Ordinary checkout offered a public Free shipping option
 
 - **Date:** 2027-01-02
@@ -34,7 +43,7 @@ Use this changelog for defects corrected after development begins.
 - **Date:** 2027-01-02
 - **Area:** Listing, cart, support, policies, Shopify product, thank-you email
 - **Symptom:** Support had no email. The listing did not say steel, lock clasp, or shipping from $10. Cart and search still used the long Shopify title. Shopify had no product photos. The extra thank-you email was too thin to send.
-- **Fix:** Support is `realpearapp@icloud.com`. The listing, cart, and footer show that address. The listing and cart show the steel lock clasp and shipping from $10. Cart and search use Iced Jesus Piece. The thank-you email names the piece, the order, 30 days, and the support address. Shopify no longer sells a necklace size after its stock reaches zero. When 5 mm is sold out, the listing says to email support. Search data names the support email. Shopify now posts paid orders to the thank-you route on the Vercel host, because it refuses the shop domains.
+- **Fix:** Support is `realpearapp@icloud.com`. The listing, cart, and footer show that address. The listing and cart show the steel lock clasp and shipping from $10. Cart and search use Iced Jesus Piece. The thank-you email names the piece, the order, 30 days, and the support address. Shopify no longer sells a necklace size after its stock reaches zero. Search data names the support email. Shopify now posts paid orders to the thank-you route on the Vercel host, because it refuses the shop domains.
 - **Verification:** Listing, cart, support, search, and email tests, plus format, lint, typecheck, and build.
 - **Release or commit:** Sales fixes.
 
