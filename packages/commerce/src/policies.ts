@@ -69,7 +69,7 @@ export const storePolicies: Record<PolicySlug, StorePolicy> = {
       {
         paragraphs: [
           `You have ${RETURN_WINDOW_DAYS} days from delivery to start a return.`,
-          "Email support from the order email with your order number. We will send a return address. You pay return shipping unless we sent the wrong item.",
+          "Email support at realpearapp@icloud.com from the order email with your order number. We will send a return address. You pay return shipping unless we sent the wrong item.",
         ],
       },
       {
@@ -98,6 +98,7 @@ export const storePolicies: Record<PolicySlug, StorePolicy> = {
           `International orders of $${dollars(INTERNATIONAL_FREE_SHIPPING_THRESHOLD)} or more ship free. Under that, the international rate appears at Shopify checkout. Duties and import taxes may apply in the destination country.`,
           `Orders of $${dollars(US_GIFT_NECKLACE_THRESHOLD)} or more include a complimentary Legacy chain of your choice. After checkout, tell us the size and length.`,
           "Rates appear at Shopify checkout for your address. Taxes are extra where they apply.",
+          "Questions: email support at realpearapp@icloud.com.",
         ],
       },
       {
@@ -116,7 +117,7 @@ export const storePolicies: Record<PolicySlug, StorePolicy> = {
           "True Pointers collects the name, email, shipping address, and order details needed to sell and ship a chain. Payment details stay with Shopify. We do not store raw card numbers.",
           "If you join a waiting list, we keep your email in Shopify and use it to send your voucher and news about the release. Resend delivers those emails. You can unsubscribe at any time.",
           "We use that information to fulfill orders, prevent fraud, and answer support. We do not sell your personal information.",
-          "Shopify, Vercel, and similar processors may see the data required to run checkout and the site. You can email support to ask what we hold or to request a correction.",
+          "Shopify, Vercel, and similar processors may see the data required to run checkout and the site. You can email support at realpearapp@icloud.com to ask what we hold or to request a correction.",
         ],
       },
     ],
@@ -140,7 +141,7 @@ export const storePolicies: Record<PolicySlug, StorePolicy> = {
         paragraphs: [
           "Wipe the chain with a soft dry cloth after wear. Keep it dry. Take it off for swimming, showers, and workouts.",
           "Store it flat or hanging so the stones do not rub. Do not use harsh cleaners or ultrasonic machines.",
-          `Need a clean or a repair? Email support. Orders of $${dollars(CARE_THRESHOLD)} or more include ${CARE_COVERAGE_YEARS} years of replacements, cleaning, and repair from delivery.`,
+          `Need a clean or a repair? Email support at realpearapp@icloud.com. Orders of $${dollars(CARE_THRESHOLD)} or more include ${CARE_COVERAGE_YEARS} years of replacements, cleaning, and repair from delivery.`,
         ],
       },
     ],
@@ -150,7 +151,7 @@ export const storePolicies: Record<PolicySlug, StorePolicy> = {
     sections: [
       {
         paragraphs: [
-          `If the ice fails, we replace it. Orders of $${dollars(CARE_THRESHOLD)} or more include ${CARE_COVERAGE_YEARS} years of replacements, cleaning, and repair from delivery. Contact support with photos and your order number.`,
+          `If the ice fails, we replace it. Orders of $${dollars(CARE_THRESHOLD)} or more include ${CARE_COVERAGE_YEARS} years of replacements, cleaning, and repair from delivery. Contact support at realpearapp@icloud.com with photos and your order number.`,
           "This covers a failed stone or setting from normal wear, plus cleaning and repair during that window. It does not cover loss, theft, or damage from misuse. The 15-day return rules still apply to change-of-mind returns.",
         ],
       },

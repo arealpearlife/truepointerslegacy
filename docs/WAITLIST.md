@@ -15,7 +15,7 @@ Do not delete a waitlist discount in Shopify: that reopens its place in line. De
 
 First create the necklace in Shopify as a draft, using `PRODUCT-CATALOG.md`. Vouchers are tied to it, so the form stays hidden until it exists.
 
-1. **Shopify app.** In the Shopify Dev Dashboard, create an app for this store with the scopes `read_customers`, `write_customers`, `read_discounts`, `write_discounts`, and `read_products`. Request protected customer data access, including email. Install it, then copy the client ID and secret.
+1. **Shopify app.** In the Shopify Dev Dashboard, create an app for this store with the scopes `read_customers`, `write_customers`, `read_discounts`, `write_discounts`, and `read_products`. Request protected customer data access, including email. Join fails with "Could not join. Try again." until Shopify grants that access. Install it, then copy the client ID and secret.
 2. **Resend.** Add `legacybytp.com` as a sending domain, copy its DNS records into Shopify's domain settings, wait for it to verify, then create a sending-only API key.
 3. **Vercel.** Add these to the Production environment and redeploy:
 
@@ -26,6 +26,7 @@ First create the necklace in Shopify as a draft, using `PRODUCT-CATALOG.md`. Vou
 | `WAITLIST_VOUCHER_SECRET`     | A long random value. Changing it restarts the first 10       |
 | `RESEND_API_KEY`              | From step 2                                                  |
 | `WAITLIST_FROM_EMAIL`         | For example `True Pointers Legacy <vouchers@legacybytp.com>` |
+| `SHOPIFY_WEBHOOK_SECRET`      | Shopify webhook signing secret. Thank-you email uses it      |
 
 Until the draft exists and all five are set, the page says the piece is not available yet and shows no form.
 

@@ -12,6 +12,7 @@ export type {
 } from "./types";
 export {
   PAY_LATER_METHODS,
+  SUPPORT_EMAIL,
   hasBannedPublicLanguage,
   marketing,
   marketingViolations,
@@ -25,6 +26,7 @@ export {
   CHAIN_LENGTH,
   CUSTOMER_CART_ERROR,
   CUSTOMER_CHECKOUT_ERROR,
+  CUSTOMER_DISCOUNT_ERROR,
   CUSTOMER_CONFIGURATION_UNAVAILABLE,
   CUSTOMER_SELECT_CONFIGURATION,
   CUSTOMER_UNAVAILABLE,
@@ -51,6 +53,13 @@ export {
 export { cartSavings, hasDiscountCode, voucherOfferFrom, voucherOfferLine } from "./voucher";
 export type { VoucherOffer } from "./voucher";
 export {
+  DISCOUNT_AMOUNT,
+  TASTEMAKER_CODE,
+  checkoutDiscountCode,
+  isTastemakerCode,
+  normalizeDiscountCode,
+} from "./discount";
+export {
   VOUCHER_ALPHABET,
   VOUCHER_LENGTH,
   VOUCHER_LIMIT,
@@ -63,6 +72,7 @@ export {
 } from "./waitlist";
 export { voucherEmail, welcomeEmail } from "./waitlist-email";
 export type { EmailMessage } from "./waitlist-email";
+export { thankYouEmail } from "./order-email";
 export { loadListing } from "./catalog";
 export { isCartLineId, normalizeQuantity } from "./quantity";
 export {

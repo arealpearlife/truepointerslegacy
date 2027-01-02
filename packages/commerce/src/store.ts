@@ -5,7 +5,7 @@ export const STOREFRONT_API_VERSION = "2026-10";
 
 /** The one piece the storefront sells. The handle must match the Shopify product. */
 export const PRODUCT_HANDLE = "true-pointers-legacy-jesus-pendant-necklace";
-export const PRODUCT_TITLE = "True Pointers Legacy Jesus Pendant Necklace";
+export const PRODUCT_TITLE = "Iced Jesus Piece";
 
 /** Chains sold on their own. Buyable by direct link, never linked or listed on the site. */
 export const CHAIN_HANDLES = [
@@ -33,3 +33,4 @@ export const CUSTOMER_CONFIGURATION_UNAVAILABLE = "Sold out. Pick another size."
 export const CUSTOMER_SELECT_CONFIGURATION = "Pick a width and length.";
 export const CUSTOMER_CHECKOUT_ERROR = "Could not reach checkout. Try again.";
 export const CUSTOMER_CART_ERROR = "Could not update the cart.";
+export const CUSTOMER_DISCOUNT_ERROR = "That code did not apply.";

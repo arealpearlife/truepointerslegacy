@@ -2,12 +2,30 @@
 
 Use this changelog for defects corrected after development begins.
 
+## Support, materials, shipping, and checkout photos were missing
+
+- **Date:** 2027-01-02
+- **Area:** Listing, cart, support, policies, Shopify product, thank-you email
+- **Symptom:** Support had no email. The listing did not say steel, lock clasp, or shipping from $10. Cart and search still used the long Shopify title. Shopify had no product photos. The extra thank-you email was too thin to send.
+- **Fix:** Support is `realpearapp@icloud.com`. The listing, cart, and footer show that address. The listing and cart show the steel lock clasp and shipping from $10. Cart and search use Iced Jesus Piece. The thank-you email names the piece, the order, 30 days, and the support address. Shopify no longer sells a necklace size after its stock reaches zero.
+- **Verification:** Listing, cart, support, search, and email tests, plus format, lint, typecheck, and build.
+- **Release or commit:** Sales fixes.
+
+## Waitlist join failed and the necklace was still a draft
+
+- **Date:** 2027-01-02
+- **Area:** Waiting list, listing, cart, checkout, order email
+- **Symptom:** Sign-up said "Could not join. Try again." The home page still showed the waiting list, so the piece could not be bought. The cart had no discount box, and the site sent no thank-you email after purchase.
+- **Fix:** Shopify refused customer saves because the waitlist app was not approved for protected customer data, including email. The necklace is now active on the Online Store. Shopify has an active TASTEMAKER code for $99 off. The cart applies that code, shows a discount box, and a signed order webhook sends a thank-you email. After Shopify granted customer email access, customer lookup and save work again.
+- **Verification:** Live catalog status, Storefront cart with TASTEMAKER at $126, listing HTML with Add to bag, plus format, lint, test, typecheck, and build.
+- **Release or commit:** Go live.
+
 ## The necklace was still priced at $389
 
 - **Date:** 2026-12-27
 - **Area:** Listing, waitlist, cart, voucher email
 - **Symptom:** The Iced Jesus Piece still showed $389 before shipping.
-- **Fix:** The approved site price is $225 before shipping and taxes. The waitlist, listing fixtures, cart, and voucher email use that price. A $99 voucher now leaves $126. Shopify variant prices still have to match.
+- **Fix:** The approved site price is $225 before shipping and taxes. The waitlist, listing fixtures, cart, and voucher email use that price. A $99 voucher now leaves $126. Shopify variant prices were updated to $225.00.
 - **Verification:** Listing, waitlist, cart, voucher, and email tests, plus format, lint, typecheck, and build.
 - **Release or commit:** Necklace price.
 

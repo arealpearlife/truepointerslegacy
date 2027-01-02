@@ -9,6 +9,13 @@ import {
 import { loadListing } from "../src/catalog";
 import { discovery } from "../src/discovery";
 import { cartSavings, hasDiscountCode, voucherOfferFrom, voucherOfferLine } from "../src/voucher";
+import {
+  TASTEMAKER_CODE,
+  checkoutDiscountCode,
+  isTastemakerCode,
+  normalizeDiscountCode,
+} from "../src/discount";
+import { thankYouEmail } from "../src/order-email";
 import { formatMoney, parseMoney } from "../src/money";
 import {
   RETURN_WINDOW_DAYS,
@@ -118,6 +125,29 @@ describe("voucher in the cart", () => {
     expect(voucherOfferFrom(pricedCart())).toBeNull();
     expect(hasDiscountCode(pricedCart(), TEST_VOUCHER)).toBe(false);
   });
+
+  it("reads TASTEMAKER as $99 off the necklace", () => {
+    expect(normalizeDiscountCode(" tastemaker ")).toBe(TASTEMAKER_CODE);
+    expect(isTastemakerCode("tastemaker")).toBe(true);
+    expect(checkoutDiscountCode(null)).toBe(TASTEMAKER_CODE);
+    expect(checkoutDiscountCode(TEST_VOUCHER)).toBe(TEST_VOUCHER);
+    expect(cartSavings(pricedCart("tastemaker"))?.amount).toBe("99.00");
+    expect(pricedCart("tastemaker").total.amount).toBe("126.00");
+  });
+});
+
+describe("thank-you email", () => {
+  it("thanks the buyer and names the order", () => {
+    const email = thankYouEmail("#1001");
+    expect(email.subject).toBe("Your Iced Jesus Piece is in");
+    for (const body of [email.text, email.html]) {
+      expect(body).toContain("#1001");
+      expect(body).toMatch(/30 days/);
+      expect(body).toContain("Iced Jesus Piece");
+      expect(body).toContain("realpearapp@icloud.com");
+      expect(hasBannedPublicLanguage(body)).toBe(false);
+    }
+  });
 });
 
 describe("public copy", () => {
@@ -127,6 +157,9 @@ describe("public copy", () => {
     expect(copy).not.toMatch(/hurry|last chance|act now|don't miss|only \d+ left/i);
     expect(copy).not.toMatch(/flawless|iconic|hits last forever|all in one/i);
     expect(marketing.name).not.toMatch(/legacy/i);
+    expect(marketing.materials).toBe("Steel. Lock clasp.");
+    expect(marketing.shippingFrom).toBe("Shipping from $10.");
+    expect(marketing.support).toBe("Questions: realpearapp@icloud.com");
     expect(hasBannedPublicLanguage("cubic zirconia")).toBe(true);
     expect(PAY_LATER_METHODS.map((method) => method.label)).toEqual([
       "Shop Pay",
@@ -158,6 +191,7 @@ describe("policies and quantities", () => {
     expect(allPolicyText()).not.toMatch(/Richmond/);
     expect(allPolicyText()).toMatch(/keep the chain and issue a partial refund/);
     expect(allPolicyText()).toMatch(/US orders of \$500 or more ship free/);
+    expect(allPolicyText()).toMatch(/realpearapp@icloud.com/);
     expect(hasBannedPublicLanguage(allPolicyText())).toBe(false);
     expect(shopifyPolicyHtml("returns")).toMatch(/<p>You have 15 days from delivery/);
     expect(shopifyPolicyHtml("warranty")).toMatch(/Orders of \$500 or more include 5 years/);

@@ -50,18 +50,21 @@ export function listing(soldOut: readonly StoneSize[] = ["5 mm"]): Product {
   };
 }
 
+export const TEST_TASTEMAKER = "TASTEMAKER";
+
 /** A synthetic one-necklace cart, with or without a voucher in effect. */
-export function pricedCart(voucher: "applied" | "used-up" | "none" = "none"): Cart {
+export function pricedCart(voucher: "applied" | "used-up" | "none" | "tastemaker" = "none"): Cart {
   const list = parseMoney(APPROVED_PRICE, "USD");
-  const paid = voucher === "applied" ? parseMoney("126.00", "USD") : list;
+  const discounted = voucher === "applied" || voucher === "tastemaker";
+  const paid = discounted ? parseMoney("126.00", "USD") : list;
+  const code = voucher === "tastemaker" ? TEST_TASTEMAKER : TEST_VOUCHER;
   return {
     id: "gid://shopify/Cart/synthetic",
     checkoutUrl: "https://rcvvv5-tk.myshopify.com/cart/c/synthetic",
     totalQuantity: 1,
     subtotal: list,
     total: paid,
-    discountCodes:
-      voucher === "none" ? [] : [{ code: TEST_VOUCHER, applicable: voucher === "applied" }],
+    discountCodes: voucher === "none" ? [] : [{ code, applicable: discounted }],
     lines: [
       {
         id: "gid://shopify/CartLine/1",

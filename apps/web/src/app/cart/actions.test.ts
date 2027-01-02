@@ -1,8 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { CHAIN_HANDLES, PRODUCT_HANDLE } from "@truepointers/commerce";
-import { TEST_VOUCHER, listing, pricedCart, variantId } from "@truepointers/commerce/testing";
+import { CHAIN_HANDLES, PRODUCT_HANDLE, TASTEMAKER_CODE } from "@truepointers/commerce";
+import {
+  TEST_TASTEMAKER,
+  TEST_VOUCHER,
+  listing,
+  pricedCart,
+  variantId,
+} from "@truepointers/commerce/testing";
 import { idleActionState } from "@/lib/action-state";
-import { addToCart } from "./actions";
+import { addToCart, applyDiscountCode, beginCheckout } from "./actions";
 
 const store = vi.hoisted(() => ({
   createCart: vi.fn(),
@@ -12,6 +18,7 @@ const store = vi.hoisted(() => ({
   getCart: vi.fn(),
   saveCartId: vi.fn(),
   savedVoucher: vi.fn(),
+  currentCartId: vi.fn(),
 }));
 
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
@@ -26,7 +33,7 @@ vi.mock("@/lib/catalog", () => ({ getProduct: store.getProduct }));
 vi.mock("@/lib/cart", () => ({
   getCart: store.getCart,
   saveCartId: store.saveCartId,
-  currentCartId: vi.fn(),
+  currentCartId: store.currentCartId,
 }));
 
 function choice(
@@ -67,12 +74,15 @@ describe("addToCart", () => {
     expect(store.getProduct).toHaveBeenCalledWith(CHAIN_HANDLES[0]);
   });
 
-  it("charges full price when there is no voucher", async () => {
+  it("applies TASTEMAKER when there is no waitlist voucher", async () => {
     store.savedVoucher.mockResolvedValue(null);
+    store.createCart.mockResolvedValue({ ok: true, data: pricedCart("tastemaker") });
     await expect(addToCart(idleActionState, choice("4 mm", "44 inches"))).rejects.toThrow(
       "redirect:/cart",
     );
-    expect(store.createCart).toHaveBeenCalledWith(variantId("4 mm", "44 inches"), 1, []);
+    expect(store.createCart).toHaveBeenCalledWith(variantId("4 mm", "44 inches"), 1, [
+      TASTEMAKER_CODE,
+    ]);
     expect(store.setDiscountCodes).not.toHaveBeenCalled();
   });
 
@@ -112,5 +122,39 @@ describe("addToCart", () => {
       /Not for sale/,
     );
     expect(store.createCart).not.toHaveBeenCalled();
+  });
+});
+
+describe("applyDiscountCode", () => {
+  it("applies TASTEMAKER and keeps the $99 Shopify took off", async () => {
+    store.getCart.mockResolvedValue(pricedCart());
+    store.setDiscountCodes.mockResolvedValue({ ok: true, data: pricedCart("tastemaker") });
+    const data = new FormData();
+    data.set("code", " tastemaker ");
+    expect(await applyDiscountCode(idleActionState, data)).toEqual({ error: null });
+    expect(store.setDiscountCodes).toHaveBeenCalledWith(pricedCart().id, [TEST_TASTEMAKER]);
+  });
+
+  it("asks again when Shopify does not honour the code", async () => {
+    store.getCart.mockResolvedValue(pricedCart("tastemaker"));
+    store.setDiscountCodes
+      .mockResolvedValueOnce({ ok: true, data: pricedCart() })
+      .mockResolvedValueOnce({ ok: true, data: pricedCart("tastemaker") });
+    const data = new FormData();
+    data.set("code", "NOPE");
+    expect((await applyDiscountCode(idleActionState, data)).error).toMatch(/did not apply/i);
+    expect(store.setDiscountCodes).toHaveBeenNthCalledWith(2, pricedCart().id, ["TASTEMAKER"]);
+  });
+});
+
+describe("beginCheckout", () => {
+  it("puts TASTEMAKER on a cart that has no code yet", async () => {
+    store.getCart.mockResolvedValue(pricedCart());
+    store.savedVoucher.mockResolvedValue(null);
+    store.setDiscountCodes.mockResolvedValue({ ok: true, data: pricedCart("tastemaker") });
+    await expect(beginCheckout(idleActionState, new FormData())).rejects.toThrow(
+      "redirect:https://rcvvv5-tk.myshopify.com/",
+    );
+    expect(store.setDiscountCodes).toHaveBeenCalledWith(pricedCart().id, [TASTEMAKER_CODE]);
   });
 });

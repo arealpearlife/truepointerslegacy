@@ -37,7 +37,9 @@ describe("search metadata", () => {
   });
 
   it("tells search engines the Shopify price and that 5 mm is out of stock", () => {
-    const { offers } = listingGraph(listing());
+    const graph = listingGraph(listing());
+    expect(graph.name).toBe("Iced Jesus Piece");
+    const { offers } = graph;
     expect(offers).toHaveLength(9);
     expect(new Set(offers.map((offer) => offer.price))).toEqual(new Set(["225.00"]));
     const soldOut = offers.filter((offer) => offer.availability.endsWith("OutOfStock"));

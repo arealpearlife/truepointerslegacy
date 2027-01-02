@@ -5,9 +5,12 @@ import { revalidatePath } from "next/cache";
 import {
   CUSTOMER_CART_ERROR,
   CUSTOMER_CHECKOUT_ERROR,
+  CUSTOMER_DISCOUNT_ERROR,
   CUSTOMER_UNAVAILABLE,
+  checkoutDiscountCode,
   hasDiscountCode,
   isCartLineId,
+  normalizeDiscountCode,
   normalizeQuantity,
   resolveVariant,
   selectionMessage,
@@ -38,7 +41,7 @@ export async function addToCart(_state: ActionState, formData: FormData): Promis
   const result = await placeInCart(client, {
     cart: await getCart(),
     variantId: resolution.variant.id,
-    voucher: await savedVoucher(),
+    discountCode: checkoutDiscountCode(await savedVoucher()),
     payLater,
   });
   if (!result.ok) return { error: result.message };
@@ -54,23 +57,62 @@ async function placeInCart(
   {
     cart,
     variantId,
-    voucher,
+    discountCode,
     payLater,
-  }: { cart: Cart | null; variantId: string; voucher: string | null; payLater: boolean },
+  }: { cart: Cart | null; variantId: string; discountCode: string; payLater: boolean },
 ): Promise<CommerceResult<Cart>> {
-  if (!cart) return client.createCart(variantId, 1, voucher ? [voucher] : []);
+  if (!cart) return client.createCart(variantId, 1, [discountCode]);
   // Returning from checkout and pressing pay later again must not add a second necklace.
   const alreadyAdded = cart.lines.some((line) => line.merchandiseId === variantId);
   const result: CommerceResult<Cart> =
     payLater && alreadyAdded
       ? { ok: true, data: cart }
       : await client.addLines(cart.id, [{ merchandiseId: variantId, quantity: 1 }]);
-  if (!result.ok || !voucher || hasDiscountCode(result.data, voucher)) return result;
-  const discounted = await client.setDiscountCodes(result.data.id, [
-    ...result.data.discountCodes.map((discount) => discount.code),
-    voucher,
+  if (!result.ok) return result;
+  return applyCodeIfMissing(client, result.data, discountCode);
+}
+
+async function applyCodeIfMissing(
+  client: StorefrontClient,
+  cart: Cart,
+  code: string,
+): Promise<CommerceResult<Cart>> {
+  if (cart.discountCodes.some((discount) => discount.applicable)) {
+    return { ok: true, data: cart };
+  }
+  if (hasDiscountCode(cart, code)) return { ok: true, data: cart };
+  const discounted = await client.setDiscountCodes(cart.id, [
+    ...cart.discountCodes.map((discount) => discount.code),
+    code,
   ]);
-  return discounted.ok ? discounted : result;
+  return discounted.ok ? discounted : { ok: true, data: cart };
+}
+
+export async function applyDiscountCode(
+  _state: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const code = normalizeDiscountCode(formData.get("code"));
+  if (!code) return { error: CUSTOMER_DISCOUNT_ERROR };
+  const cart = await getCart();
+  if (!cart) return { error: CUSTOMER_CART_ERROR };
+  const client = await getStorefront();
+  const previous = cart.discountCodes
+    .filter((discount) => discount.applicable)
+    .map((discount) => discount.code);
+  const result = await client.setDiscountCodes(cart.id, [code]);
+  if (!result.ok) return { error: result.message };
+  const applied = result.data.discountCodes.some(
+    (discount) => discount.code.toUpperCase() === code && discount.applicable,
+  );
+  if (!applied && previous.length > 0) {
+    const restored = await client.setDiscountCodes(result.data.id, previous);
+    if (restored.ok) await saveCartId(restored.data.id);
+  } else {
+    await saveCartId(result.data.id);
+  }
+  revalidatePath("/cart");
+  return applied ? idleActionState : { error: CUSTOMER_DISCOUNT_ERROR };
 }
 
 export async function updateLine(_state: ActionState, formData: FormData): Promise<ActionState> {
@@ -105,5 +147,14 @@ export async function beginCheckout(state: ActionState, formData: FormData): Pro
   void formData;
   const cart = await getCart();
   if (!cart || !isTrustedCheckoutUrl(cart.checkoutUrl)) return { error: CUSTOMER_CHECKOUT_ERROR };
-  redirect(cart.checkoutUrl);
+  const client = await getStorefront();
+  const discounted = await applyCodeIfMissing(
+    client,
+    cart,
+    checkoutDiscountCode(await savedVoucher()),
+  );
+  const ready = discounted.ok ? discounted.data : cart;
+  if (!isTrustedCheckoutUrl(ready.checkoutUrl)) return { error: CUSTOMER_CHECKOUT_ERROR };
+  await saveCartId(ready.id);
+  redirect(ready.checkoutUrl);
 }

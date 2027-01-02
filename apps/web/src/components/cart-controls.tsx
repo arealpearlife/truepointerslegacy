@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import { MAX_LINE_QUANTITY, marketing, type CartLine } from "@truepointers/commerce";
 import { idleActionState, type ActionState } from "@/lib/action-state";
-import { removeLine, updateLine } from "@/app/cart/actions";
+import { applyDiscountCode, removeLine, updateLine } from "@/app/cart/actions";
 
 export function CartLineControls({ line }: { line: CartLine }) {
   const [updateState, updateAction, updatePending] = useActionState(updateLine, idleActionState);
@@ -40,6 +40,34 @@ export function CartLineControls({ line }: { line: CartLine }) {
         </p>
       ) : null}
     </div>
+  );
+}
+
+export function DiscountForm({ code }: { code: string }) {
+  const [state, formAction, pending] = useActionState(applyDiscountCode, idleActionState);
+  return (
+    <form className="discount-form" action={formAction}>
+      <label htmlFor="discount-code">{marketing.discountCode}</label>
+      <div className="discount-row">
+        <input
+          id="discount-code"
+          name="code"
+          type="text"
+          autoComplete="off"
+          spellCheck={false}
+          defaultValue={code}
+          key={code}
+        />
+        <button className="button outline" type="submit" disabled={pending}>
+          {pending ? marketing.applyingCode : marketing.applyCode}
+        </button>
+      </div>
+      {state.error ? (
+        <p className="alert" role="alert">
+          {state.error}
+        </p>
+      ) : null}
+    </form>
   );
 }
 

@@ -80,7 +80,10 @@ export function NecklaceListing({
               {fromPrice ? `${marketing.from} ` : null}
               {formatMoney(shownPrice)}
             </p>
+            <p className="note">{marketing.materials}</p>
             <p className="note">{marketing.deliveryNote}</p>
+            <p className="note">{marketing.shippingFrom}</p>
+            <p className="note">{marketing.support}</p>
             {voucherOffer ? <p className="voucher-note">{voucherOfferLine(voucherOffer)}</p> : null}
           </div>
         ) : null}

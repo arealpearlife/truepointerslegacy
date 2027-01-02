@@ -113,6 +113,9 @@ describe("Necklace listing", () => {
   it("gives the delivery time beside the price", () => {
     show(listing([]));
     expect(screen.getByText(/Handcrafted\. Up to 30 days/)).toBeInTheDocument();
+    expect(screen.getByText("Steel. Lock clasp.")).toBeInTheDocument();
+    expect(screen.getByText("Shipping from $10.")).toBeInTheDocument();
+    expect(screen.getByText("Questions: realpearapp@icloud.com")).toBeInTheDocument();
   });
 
   it("shows no price and sells nothing until Shopify publishes the necklace", () => {

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SUPPORT_EMAIL } from "@truepointers/commerce";
 
 const links = [
   { href: "/support", label: "Support" },
@@ -23,6 +24,9 @@ export function SiteFooter() {
             ))}
           </ul>
         </nav>
+        <p>
+          <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
+        </p>
       </div>
     </footer>
   );

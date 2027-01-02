@@ -10,8 +10,13 @@ describe("Site footer", () => {
       "href",
       "/policies/returns",
     );
+    expect(screen.getByRole("link", { name: "Support" })).toHaveAttribute("href", "/support");
+    expect(screen.getByRole("link", { name: "realpearapp@icloud.com" })).toHaveAttribute(
+      "href",
+      "mailto:realpearapp@icloud.com",
+    );
     for (const link of screen.getAllByRole("link")) {
-      expect(link.getAttribute("href")).toMatch(/^\/(support|policies\/)/);
+      expect(link.getAttribute("href")).toMatch(/^(\/(support|policies\/)|mailto:)/);
     }
   });
 });

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import {
   PRODUCT_HANDLE,
+  TASTEMAKER_CODE,
   cartSavings,
   formatMoney,
   isVoucherCode,
@@ -9,7 +10,7 @@ import {
 } from "@truepointers/commerce";
 import { beginCheckout } from "@/app/cart/actions";
 import { media } from "@/lib/media";
-import { CartLineControls, CheckoutForm } from "./cart-controls";
+import { CartLineControls, CheckoutForm, DiscountForm } from "./cart-controls";
 import { PayLaterMethods } from "./pay-later-methods";
 
 export function CartView({ cart }: { cart: Cart | null }) {
@@ -24,6 +25,9 @@ export function CartView({ cart }: { cart: Cart | null }) {
     );
   }
   const savings = cartSavings(cart);
+  const appliedCode =
+    cart.discountCodes.find((discount) => discount.applicable)?.code.toUpperCase() ??
+    TASTEMAKER_CODE;
   const usesVoucher = cart.discountCodes.some(
     (discount) => discount.applicable && isVoucherCode(discount.code.toUpperCase()),
   );
@@ -37,7 +41,7 @@ export function CartView({ cart }: { cart: Cart | null }) {
           <article className="cart-line" key={line.id}>
             <img src={photo} alt="" width={96} height={120} />
             <div>
-              <h2>{line.productTitle}</h2>
+              <h2>{line.productHandle === PRODUCT_HANDLE ? marketing.name : line.productTitle}</h2>
               <p className="note">
                 {line.selectedOptions.map((option) => option.value).join(" · ")}
               </p>
@@ -59,7 +63,10 @@ export function CartView({ cart }: { cart: Cart | null }) {
           <dd>{formatMoney(cart.total)}</dd>
         </div>
       </dl>
+      <DiscountForm code={appliedCode} />
       <p className="note">{marketing.deliveryNote}</p>
+      <p className="note">{marketing.shippingFrom}</p>
+      <p className="note">{marketing.support}</p>
       <CheckoutForm action={beginCheckout} />
       <PayLaterMethods />
     </>

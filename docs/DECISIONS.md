@@ -15,6 +15,24 @@ Record decisions here before they become expensive to reverse.
 
 ## Accepted decisions
 
+### ADR-029: Support email, steel clasp, and site photos on the Shopify listing
+
+- **Status:** accepted
+- **Date:** 2027-01-02
+- **Context:** Buyers could not find a support address, the listing omitted the chain facts the owner confirmed, and Shopify had no product photos for search, ads, or checkout.
+- **Decision:** Support is `realpearapp@icloud.com`. The listing, cart, and footer show that address. The listing says the chain is steel with a lock clasp, and that shipping starts at $10. The Shopify product title is Iced Jesus Piece. The site photos already used on the storefront are uploaded to that Shopify product. The extra thank-you email uses the same name, delivery time, and support address.
+- **Alternatives:** Keep the long Shopify title, or leave checkout without photos.
+- **Consequence:** Cart and search use Iced Jesus Piece. Pendant size and plating stay unpublished until the owner names them. Necklace variants stop selling when stock reaches zero.
+
+### ADR-028: TASTEMAKER takes $99 off, and a paid order gets a thank-you email
+
+- **Status:** accepted
+- **Date:** 2027-01-02
+- **Context:** The owner asked to open sales, put a discount box on the cart, apply TASTEMAKER for $99 off, and send a thank-you email after purchase.
+- **Decision:** The necklace is published. Shopify holds an active `TASTEMAKER` code for $99 off the necklace, so the cart is $126 before shipping and taxes. The cart applies that code when no waitlist voucher is saved, and the discount box can apply TASTEMAKER or a waitlist code. Shopify checkout stays the payment page. Shopify still sends the order confirmation. The site also sends a thank-you email through Resend when Shopify posts a signed `orders/paid` webhook.
+- **Alternatives:** Leave TASTEMAKER for the buyer to type, or rely only on Shopify's confirmation email.
+- **Consequence:** Anyone with the code gets $99 off. `SHOPIFY_WEBHOOK_SECRET` must be set, and the webhook URL must be `https://www.legacybytp.com/api/webhooks/orders-paid`.
+
 ### ADR-027: The Iced Jesus Piece is $225 before shipping
 
 - **Status:** accepted

@@ -4,6 +4,7 @@ import { pricedCart } from "@truepointers/commerce/testing";
 import { CartView } from "./cart-view";
 
 vi.mock("@/app/cart/actions", () => ({
+  applyDiscountCode: vi.fn(),
   beginCheckout: vi.fn(),
   removeLine: vi.fn(),
   updateLine: vi.fn(),
@@ -16,8 +17,20 @@ describe("Cart", () => {
     expect(screen.getByText("−$99")).toBeInTheDocument();
     expect(screen.getByText("$126")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Check out" })).toBeEnabled();
+    expect(screen.getByLabelText("Discount code")).toHaveValue("JESUS-TESTW2X3");
     expect(screen.getByText(/Klarna/)).toBeInTheDocument();
     expect(screen.getByText(/Handcrafted\. Up to 30 days/)).toBeInTheDocument();
+    expect(screen.getByText("Shipping from $10.")).toBeInTheDocument();
+    expect(screen.getByText("Questions: realpearapp@icloud.com")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Iced Jesus Piece" })).toBeInTheDocument();
+  });
+
+  it("shows TASTEMAKER in the discount box and the $99 credit", () => {
+    render(<CartView cart={pricedCart("tastemaker")} />);
+    expect(screen.getByText("Discount")).toBeInTheDocument();
+    expect(screen.getByText("−$99")).toBeInTheDocument();
+    expect(screen.getByText("$126")).toBeInTheDocument();
+    expect(screen.getByLabelText("Discount code")).toHaveValue("TASTEMAKER");
   });
 
   it("charges full price without comment once the voucher is used up", () => {

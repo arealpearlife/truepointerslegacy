@@ -12,9 +12,9 @@ import {
   voucherEmail,
   vouchersLeft,
   welcomeEmail,
-  type EmailMessage,
 } from "@truepointers/commerce";
 import { createWaitlistAdmin, type WaitlistAdmin } from "@truepointers/commerce/shopify-admin";
+import { mailConfig, sendEmail } from "./mail";
 import { absoluteUrl } from "./seo";
 
 type WaitlistConfig = {
@@ -98,38 +98,9 @@ export async function joinWaitlist(email: string): Promise<JoinResult> {
     ? voucherEmail(code, absoluteUrl(`/voucher/${code}`))
     : welcomeEmail(absoluteUrl());
   const kind = code ? "voucher" : "welcome";
+  const mail = mailConfig();
   return {
     voucher: code !== null,
-    emailed: await sendEmail(settings, email, message, `waitlist-${kind}-${memberId}`),
+    emailed: mail ? await sendEmail(mail, email, message, `waitlist-${kind}-${memberId}`) : false,
   };
-}
-
-/**
- * Resend ignores a repeat of the same key for 24 hours. Pressing Join twice sends one email, and
- * nobody can use the form to flood someone else's inbox. A failed send can be retried.
- */
-async function sendEmail(
-  settings: WaitlistConfig,
-  to: string,
-  message: EmailMessage,
-  idempotencyKey: string,
-): Promise<boolean> {
-  try {
-    const response = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${settings.resendKey}`,
-        "Content-Type": "application/json",
-        "Idempotency-Key": idempotencyKey,
-      },
-      body: JSON.stringify({ from: settings.from, to: [to], ...message }),
-      cache: "no-store",
-      signal: AbortSignal.timeout(8000),
-    });
-    if (!response.ok) console.error(`Waiting list email failed (${response.status}).`);
-    return response.ok;
-  } catch {
-    console.error("Waiting list email could not reach the email service.");
-    return false;
-  }
 }

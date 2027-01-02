@@ -2,9 +2,14 @@ import { discoveryEntries } from "./discovery";
 import { DELIVERY_DAYS } from "./policies";
 import { waitlistCopy } from "./waitlist";
 
+export const SUPPORT_EMAIL = "realpearapp@icloud.com";
+
 export const marketing = {
   name: "Iced Jesus Piece",
   lede: "Chain included. Same price in every size.",
+  materials: "Steel. Lock clasp.",
+  shippingFrom: "Shipping from $10.",
+  support: "Questions: realpearapp@icloud.com",
   heroAction: "Shop",
   chainPart: "Tennis chain",
   pendantPart: "Jesus piece",
@@ -27,6 +32,9 @@ export const marketing = {
   backToNecklace: "See the piece",
   voucher: "Voucher",
   discount: "Discount",
+  discountCode: "Discount code",
+  applyCode: "Apply",
+  applyingCode: "Applying",
   cartTotal: "Total",
   checkout: "Check out",
   openingCheckout: "Opening checkout",

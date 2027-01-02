@@ -160,6 +160,12 @@ img {
   font-size: 0.875rem;
 }
 
+.site-footer p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
 /* Buttons */
 
 .button {
@@ -609,6 +615,31 @@ img {
 
 .cart-total {
   font-weight: 700;
+}
+
+.discount-form {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.discount-row {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.discount-row input {
+  flex: 1;
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  border: 1px solid #7d8894;
+  border-radius: 4px;
+  font: inherit;
+  text-transform: uppercase;
+}
+
+.discount-row .button {
+  width: auto;
+  flex: none;
 }
 
 .cart form > .button {
