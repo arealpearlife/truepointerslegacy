@@ -15,6 +15,15 @@ Record decisions here before they become expensive to reverse.
 
 ## Accepted decisions
 
+### ADR-031: AO is a private $100 code and does not replace TASTEMAKER
+
+- **Status:** accepted
+- **Date:** 2027-01-02
+- **Context:** One customer could not join the waiting list. The owner asked for a secret checkout code AO that makes the piece $100 with no extra fees, without replacing TASTEMAKER.
+- **Decision:** Shopify holds code `AO` for $125 off the necklace, so the cart is $100. The cart still applies TASTEMAKER by default. The buyer can clear that box and type AO. Applying AO also attaches a paired free-shipping code so checkout has no shipping charge. The site does not show AO.
+- **Alternatives:** Replace TASTEMAKER with AO, or leave shipping on the $100 cart.
+- **Consequence:** Anyone who knows AO can use it. Sales tax, if Shopify charges it, still appears at checkout.
+
 ### ADR-030: Local buyers can hold a piece with no shipping, then purchase later
 
 - **Status:** accepted

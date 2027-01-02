@@ -9,6 +9,7 @@ export const marketing = {
   lede: "Chain included. Same price in every size.",
   materials: "Steel. Lock clasp.",
   shippingFrom: "Shipping from $10.",
+  aoShipping: "No shipping.",
   support: "Questions: realpearapp@icloud.com",
   soldOutAsk: "5 mm is sold out. Email realpearapp@icloud.com.",
   heroAction: "Shop",

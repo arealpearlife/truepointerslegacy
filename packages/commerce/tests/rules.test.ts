@@ -10,8 +10,11 @@ import { loadListing } from "../src/catalog";
 import { discovery } from "../src/discovery";
 import { cartSavings, hasDiscountCode, voucherOfferFrom, voucherOfferLine } from "../src/voucher";
 import {
+  AO_CODE,
   TASTEMAKER_CODE,
+  appliedCustomerCode,
   checkoutDiscountCode,
+  isAoCode,
   isTastemakerCode,
   normalizeDiscountCode,
 } from "../src/discount";
@@ -135,6 +138,16 @@ describe("voucher in the cart", () => {
     expect(cartSavings(pricedCart("tastemaker"))?.amount).toBe("99.00");
     expect(pricedCart("tastemaker").total.amount).toBe("126.00");
   });
+
+  it("keeps AO private and prices that cart at $100", () => {
+    expect(normalizeDiscountCode(" ao ")).toBe(AO_CODE);
+    expect(isAoCode("ao")).toBe(true);
+    expect(checkoutDiscountCode(null)).toBe(TASTEMAKER_CODE);
+    expect(checkoutDiscountCode(null)).not.toBe(AO_CODE);
+    expect(cartSavings(pricedCart("ao"))?.amount).toBe("125.00");
+    expect(pricedCart("ao").total.amount).toBe("100.00");
+    expect(appliedCustomerCode(pricedCart("ao"))).toBe(AO_CODE);
+  });
 });
 
 describe("thank-you email", () => {
@@ -164,6 +177,8 @@ describe("public copy", () => {
     expect(marketing.soldOutAsk).toBe("5 mm is sold out. Email realpearapp@icloud.com.");
     expect(marketing.localHoldNote).toMatch(/No shipping/);
     expect(marketing.localHoldMail).toBe("Email realpearapp@icloud.com");
+    expect(marketing.aoShipping).toBe("No shipping.");
+    expect(copy).not.toMatch(/\bAO\b/);
     expect(hasBannedPublicLanguage("cubic zirconia")).toBe(true);
     expect(PAY_LATER_METHODS.map((method) => method.label)).toEqual([
       "Shop Pay",

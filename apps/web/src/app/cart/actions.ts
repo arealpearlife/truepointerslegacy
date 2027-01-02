@@ -14,6 +14,7 @@ import {
   localHoldSupportEmail,
   checkoutDiscountCode,
   hasDiscountCode,
+  isAoCode,
   isCartLineId,
   normalizeDiscountCode,
   normalizeQuantity,
@@ -26,6 +27,7 @@ import { isTrustedCheckoutUrl } from "@truepointers/commerce/shopify";
 import { idleActionState, type ActionState } from "@/lib/action-state";
 import { getProduct } from "@/lib/catalog";
 import { currentCartId, getCart, saveCartId } from "@/lib/cart";
+import { discountCodesForApply, isAoShippingCode } from "@/lib/ao-shipping";
 import { cartOnHold, clearLocalHold, saveLocalHold } from "@/lib/local-hold";
 import { mailConfig, sendEmail } from "@/lib/mail";
 import { getStorefront } from "@/lib/shopify";
@@ -99,23 +101,33 @@ async function applyCodeIfMissing(
   return discounted.ok ? discounted : { ok: true, data: cart };
 }
 
+async function keepAoShipping(client: StorefrontClient, cart: Cart): Promise<CommerceResult<Cart>> {
+  const codes = discountCodesForApply("AO");
+  const present = codes.every((code) =>
+    cart.discountCodes.some((discount) => discount.code.toUpperCase() === code),
+  );
+  if (present) return { ok: true, data: cart };
+  const discounted = await client.setDiscountCodes(cart.id, codes);
+  return discounted.ok ? discounted : { ok: true, data: cart };
+}
+
 export async function applyDiscountCode(
   _state: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
   const code = normalizeDiscountCode(formData.get("code"));
-  if (!code) return { error: CUSTOMER_DISCOUNT_ERROR };
+  if (!code || isAoShippingCode(code)) return { error: CUSTOMER_DISCOUNT_ERROR };
   const cart = await getCart();
   if (!cart) return { error: CUSTOMER_CART_ERROR };
   const client = await getStorefront();
-  const previous = cart.discountCodes
-    .filter((discount) => discount.applicable)
-    .map((discount) => discount.code);
-  const result = await client.setDiscountCodes(cart.id, [code]);
+  const previous = cart.discountCodes.map((discount) => discount.code);
+  const result = await client.setDiscountCodes(cart.id, discountCodesForApply(code));
   if (!result.ok) return { error: result.message };
-  const applied = result.data.discountCodes.some(
-    (discount) => discount.code.toUpperCase() === code && discount.applicable,
-  );
+  const applied = isAoCode(code)
+    ? result.data.discountCodes.some((discount) => isAoCode(discount.code) && discount.applicable)
+    : result.data.discountCodes.some(
+        (discount) => discount.code.toUpperCase() === code && discount.applicable,
+      );
   if (!applied && previous.length > 0) {
     const restored = await client.setDiscountCodes(result.data.id, previous);
     if (restored.ok) await saveCartId(restored.data.id);
@@ -198,11 +210,11 @@ export async function beginCheckout(state: ActionState, formData: FormData): Pro
   if (!cart || !isTrustedCheckoutUrl(cart.checkoutUrl)) return { error: CUSTOMER_CHECKOUT_ERROR };
   if (await cartOnHold(cart.id)) return { error: CUSTOMER_HOLD_ACTIVE };
   const client = await getStorefront();
-  const discounted = await applyCodeIfMissing(
-    client,
-    cart,
-    checkoutDiscountCode(await savedVoucher()),
-  );
+  const discounted = cart.discountCodes.some(
+    (discount) => discount.applicable && isAoCode(discount.code),
+  )
+    ? await keepAoShipping(client, cart)
+    : await applyCodeIfMissing(client, cart, checkoutDiscountCode(await savedVoucher()));
   const ready = discounted.ok ? discounted.data : cart;
   if (!isTrustedCheckoutUrl(ready.checkoutUrl)) return { error: CUSTOMER_CHECKOUT_ERROR };
   await saveCartId(ready.id);

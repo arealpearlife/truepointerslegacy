@@ -2,6 +2,15 @@
 
 Use this changelog for defects corrected after development begins.
 
+## A missed signup customer had no private $100 checkout code
+
+- **Date:** 2027-01-02
+- **Area:** Cart discount box, Shopify discounts
+- **Symptom:** TASTEMAKER stayed in the cart, and there was no private code for a customer who could not join the waiting list.
+- **Fix:** Shopify has code AO for $125 off, so the cart is $100. TASTEMAKER still applies by default. The buyer can clear the box, type AO, and checkout with no shipping. The site does not show AO.
+- **Verification:** Discount, cart, and checkout tests, plus format, lint, typecheck, build, and a checkout that reached Pay now $100.00 with free shipping.
+- **Release or commit:** AO checkout code.
+
 ## Local buyers had no hold option before purchase
 
 - **Date:** 2027-01-02

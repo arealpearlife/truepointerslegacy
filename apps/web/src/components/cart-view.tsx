@@ -2,8 +2,10 @@ import Link from "next/link";
 import {
   PRODUCT_HANDLE,
   TASTEMAKER_CODE,
+  appliedCustomerCode,
   cartSavings,
   formatMoney,
+  isAoCode,
   isVoucherCode,
   marketing,
   type Cart,
@@ -26,11 +28,12 @@ export function CartView({ cart, hold = false }: { cart: Cart | null; hold?: boo
     );
   }
   const savings = cartSavings(cart);
-  const appliedCode =
-    cart.discountCodes.find((discount) => discount.applicable)?.code.toUpperCase() ??
-    TASTEMAKER_CODE;
+  const appliedCode = appliedCustomerCode(cart) ?? TASTEMAKER_CODE;
   const usesVoucher = cart.discountCodes.some(
     (discount) => discount.applicable && isVoucherCode(discount.code.toUpperCase()),
+  );
+  const aoApplied = cart.discountCodes.some(
+    (discount) => discount.applicable && isAoCode(discount.code),
   );
   return (
     <>
@@ -66,7 +69,9 @@ export function CartView({ cart, hold = false }: { cart: Cart | null; hold?: boo
       </dl>
       <DiscountForm code={appliedCode} />
       <p className="note">{marketing.deliveryNote}</p>
-      <p className="note">{hold ? marketing.localShipping : marketing.shippingFrom}</p>
+      <p className="note">
+        {hold ? marketing.localShipping : aoApplied ? marketing.aoShipping : marketing.shippingFrom}
+      </p>
       <p className="note">{marketing.support}</p>
       <LocalHoldPanel hold={hold}>
         <CheckoutForm action={beginCheckout} />

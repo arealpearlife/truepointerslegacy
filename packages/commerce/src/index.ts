@@ -53,9 +53,13 @@ export {
 export { cartSavings, hasDiscountCode, voucherOfferFrom, voucherOfferLine } from "./voucher";
 export type { VoucherOffer } from "./voucher";
 export {
+  AO_CODE,
+  AO_DISCOUNT_AMOUNT,
   DISCOUNT_AMOUNT,
   TASTEMAKER_CODE,
+  appliedCustomerCode,
   checkoutDiscountCode,
+  isAoCode,
   isTastemakerCode,
   normalizeDiscountCode,
 } from "./discount";

@@ -52,19 +52,38 @@ export function listing(soldOut: readonly StoneSize[] = ["5 mm"]): Product {
 
 export const TEST_TASTEMAKER = "TASTEMAKER";
 
+export const TEST_AO = "AO";
+export const TEST_AO_SHIPPING = "AOSHIP7K2M9Q";
+
 /** A synthetic one-necklace cart, with or without a voucher in effect. */
-export function pricedCart(voucher: "applied" | "used-up" | "none" | "tastemaker" = "none"): Cart {
+export function pricedCart(
+  voucher: "applied" | "used-up" | "none" | "tastemaker" | "ao" = "none",
+): Cart {
   const list = parseMoney(APPROVED_PRICE, "USD");
-  const discounted = voucher === "applied" || voucher === "tastemaker";
-  const paid = discounted ? parseMoney("126.00", "USD") : list;
-  const code = voucher === "tastemaker" ? TEST_TASTEMAKER : TEST_VOUCHER;
+  const discounted = voucher === "applied" || voucher === "tastemaker" || voucher === "ao";
+  const paid =
+    voucher === "ao"
+      ? parseMoney("100.00", "USD")
+      : discounted
+        ? parseMoney("126.00", "USD")
+        : list;
+  const code =
+    voucher === "ao" ? TEST_AO : voucher === "tastemaker" ? TEST_TASTEMAKER : TEST_VOUCHER;
   return {
     id: "gid://shopify/Cart/synthetic",
     checkoutUrl: "https://rcvvv5-tk.myshopify.com/cart/c/synthetic",
     totalQuantity: 1,
     subtotal: list,
     total: paid,
-    discountCodes: voucher === "none" ? [] : [{ code, applicable: discounted }],
+    discountCodes:
+      voucher === "none"
+        ? []
+        : voucher === "ao"
+          ? [
+              { code: TEST_AO_SHIPPING, applicable: true },
+              { code, applicable: true },
+            ]
+          : [{ code, applicable: discounted }],
     lines: [
       {
         id: "gid://shopify/CartLine/1",

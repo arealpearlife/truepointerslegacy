@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { CHAIN_HANDLES, PRODUCT_HANDLE, TASTEMAKER_CODE } from "@truepointers/commerce";
 import {
+  TEST_AO,
   TEST_TASTEMAKER,
   TEST_VOUCHER,
   listing,
@@ -45,6 +46,11 @@ vi.mock("@/lib/cart", () => ({
   getCart: store.getCart,
   saveCartId: store.saveCartId,
   currentCartId: store.currentCartId,
+}));
+vi.mock("@/lib/ao-shipping", () => ({
+  AO_SHIPPING_CODE: "AOSHIP7K2M9Q",
+  discountCodesForApply: (code: string) => (code === "AO" ? ["AO", "AOSHIP7K2M9Q"] : [code]),
+  isAoShippingCode: (code: string) => code.trim().toUpperCase() === "AOSHIP7K2M9Q",
 }));
 vi.mock("@/lib/local-hold", () => ({
   cartOnHold: store.cartOnHold,
@@ -165,6 +171,26 @@ describe("applyDiscountCode", () => {
     expect(store.setDiscountCodes).toHaveBeenCalledWith(pricedCart().id, [TEST_TASTEMAKER]);
   });
 
+  it("applies AO with free shipping and leaves TASTEMAKER as the default code", async () => {
+    store.getCart.mockResolvedValue(pricedCart("tastemaker"));
+    store.setDiscountCodes.mockResolvedValue({ ok: true, data: pricedCart("ao") });
+    const data = new FormData();
+    data.set("code", " ao ");
+    expect(await applyDiscountCode(idleActionState, data)).toEqual({ error: null });
+    expect(store.setDiscountCodes).toHaveBeenCalledWith(pricedCart("tastemaker").id, [
+      TEST_AO,
+      "AOSHIP7K2M9Q",
+    ]);
+  });
+
+  it("refuses the paired shipping code if it is typed alone", async () => {
+    store.getCart.mockResolvedValue(pricedCart("tastemaker"));
+    const data = new FormData();
+    data.set("code", "AOSHIP7K2M9Q");
+    expect((await applyDiscountCode(idleActionState, data)).error).toMatch(/did not apply/i);
+    expect(store.setDiscountCodes).not.toHaveBeenCalled();
+  });
+
   it("asks again when Shopify does not honour the code", async () => {
     store.getCart.mockResolvedValue(pricedCart("tastemaker"));
     store.setDiscountCodes
@@ -192,6 +218,15 @@ describe("beginCheckout", () => {
     store.getCart.mockResolvedValue(pricedCart("tastemaker"));
     store.cartOnHold.mockResolvedValue(true);
     expect((await beginCheckout(idleActionState, new FormData())).error).toMatch(/on hold/i);
+  });
+
+  it("keeps AO on the cart instead of putting TASTEMAKER back", async () => {
+    store.getCart.mockResolvedValue(pricedCart("ao"));
+    store.savedVoucher.mockResolvedValue(null);
+    await expect(beginCheckout(idleActionState, new FormData())).rejects.toThrow(
+      "redirect:https://rcvvv5-tk.myshopify.com/",
+    );
+    expect(store.setDiscountCodes).not.toHaveBeenCalled();
   });
 });
 

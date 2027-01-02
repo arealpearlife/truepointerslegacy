@@ -35,6 +35,15 @@ describe("Cart", () => {
     expect(screen.getByLabelText("Discount code")).toHaveValue("TASTEMAKER");
   });
 
+  it("shows AO as a $100 cart with no shipping", () => {
+    render(<CartView cart={pricedCart("ao")} />);
+    expect(screen.getByText("−$125")).toBeInTheDocument();
+    expect(screen.getByText("$100")).toBeInTheDocument();
+    expect(screen.getByLabelText("Discount code")).toHaveValue("AO");
+    expect(screen.getByText("No shipping.")).toBeInTheDocument();
+    expect(screen.queryByText("Shipping from $10.")).not.toBeInTheDocument();
+  });
+
   it("charges full price without comment once the voucher is used up", () => {
     render(<CartView cart={pricedCart("used-up")} />);
     expect(screen.queryByText("Voucher")).not.toBeInTheDocument();
