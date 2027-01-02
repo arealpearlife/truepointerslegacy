@@ -646,6 +646,39 @@ img {
   width: 100%;
 }
 
+.local-hold {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.local-hold h2 {
+  font-size: 1.1rem;
+}
+
+.delivery-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.delivery-choice .button {
+  width: auto;
+}
+
+.local-hold-form {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.local-hold-form input,
+.local-hold-form select {
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  border: 1px solid #7d8894;
+  border-radius: 4px;
+  font: inherit;
+}
+
 /* Policies and support */
 
 .policy {

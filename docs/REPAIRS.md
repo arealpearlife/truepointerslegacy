@@ -2,6 +2,15 @@
 
 Use this changelog for defects corrected after development begins.
 
+## Local buyers had no hold option before purchase
+
+- **Date:** 2027-01-02
+- **Area:** Cart, shipping policy, local hold email
+- **Symptom:** Every cart went to Shopify checkout, so a local buyer could not hold a piece with no shipping while delivery details were worked out.
+- **Fix:** The cart offers Ship or Local hold. Local hold is for VA, DC, and MD, keeps the item in the cart, blocks payment, and sends the buyer to `realpearapp@icloud.com`. Switch to purchase restores checkout.
+- **Verification:** Cart, hold, policy, and email tests, plus format, lint, typecheck, build, and a local cart hold that blocked checkout until Switch to purchase.
+- **Release or commit:** Local hold.
+
 ## Support, materials, shipping, and checkout photos were missing
 
 - **Date:** 2027-01-02

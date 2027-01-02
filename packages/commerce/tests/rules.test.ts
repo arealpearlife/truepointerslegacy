@@ -16,6 +16,7 @@ import {
   normalizeDiscountCode,
 } from "../src/discount";
 import { thankYouEmail } from "../src/order-email";
+import { localHoldBuyerEmail, localHoldRequest, localHoldSupportEmail } from "../src/local-hold";
 import { formatMoney, parseMoney } from "../src/money";
 import {
   RETURN_WINDOW_DAYS,
@@ -161,6 +162,8 @@ describe("public copy", () => {
     expect(marketing.shippingFrom).toBe("Shipping from $10.");
     expect(marketing.support).toBe("Questions: realpearapp@icloud.com");
     expect(marketing.soldOutAsk).toBe("5 mm is sold out. Email realpearapp@icloud.com.");
+    expect(marketing.localHoldNote).toMatch(/No shipping/);
+    expect(marketing.localHoldMail).toBe("Email realpearapp@icloud.com");
     expect(hasBannedPublicLanguage("cubic zirconia")).toBe(true);
     expect(PAY_LATER_METHODS.map((method) => method.label)).toEqual([
       "Shop Pay",
@@ -193,6 +196,7 @@ describe("policies and quantities", () => {
     expect(allPolicyText()).toMatch(/keep the chain and issue a partial refund/);
     expect(allPolicyText()).toMatch(/US orders of \$500 or more ship free/);
     expect(allPolicyText()).toMatch(/realpearapp@icloud.com/);
+    expect(allPolicyText()).toMatch(/local hold/i);
     expect(hasBannedPublicLanguage(allPolicyText())).toBe(false);
     expect(shopifyPolicyHtml("returns")).toMatch(/<p>You have 15 days from delivery/);
     expect(shopifyPolicyHtml("warranty")).toMatch(/Orders of \$500 or more include 5 years/);
@@ -203,5 +207,36 @@ describe("policies and quantities", () => {
     expect(normalizeQuantity("0")).toBeNull();
     expect(normalizeQuantity("21")).toBeNull();
     expect(isCartLineId("gid://shopify/CartLine/1")).toBe(true);
+  });
+});
+
+describe("local hold", () => {
+  it("accepts only a real email in VA, DC, or MD", () => {
+    expect(localHoldRequest({ email: " Buyer@Example.com ", state: "va" })).toEqual({
+      email: "buyer@example.com",
+      state: "VA",
+    });
+    expect(localHoldRequest({ email: "nope", state: "VA" })).toEqual({
+      error: "Enter a valid email.",
+    });
+    expect(localHoldRequest({ email: "buyer@example.com", state: "CA" })).toEqual({
+      error: "Local hold is for VA, DC, and MD.",
+    });
+  });
+
+  it("emails support and the buyer without taking payment", () => {
+    const support = localHoldSupportEmail({
+      email: "buyer@example.com",
+      state: "VA",
+      cart: pricedCart("tastemaker"),
+    });
+    const buyer = localHoldBuyerEmail();
+    expect(support.subject).toBe("Local hold request");
+    expect(support.text).toContain("buyer@example.com");
+    expect(support.text).toContain("No payment yet");
+    expect(buyer.subject).toBe("Your piece is on hold");
+    expect(buyer.text).toContain("realpearapp@icloud.com");
+    expect(buyer.text).toMatch(/switch the hold to purchase/i);
+    expect(hasBannedPublicLanguage(support.text + buyer.text)).toBe(false);
   });
 });

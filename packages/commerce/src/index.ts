@@ -73,6 +73,18 @@ export {
 export { voucherEmail, welcomeEmail } from "./waitlist-email";
 export type { EmailMessage } from "./waitlist-email";
 export { thankYouEmail } from "./order-email";
+export {
+  CUSTOMER_HOLD_ACTIVE,
+  CUSTOMER_HOLD_EMAIL,
+  CUSTOMER_HOLD_ERROR,
+  CUSTOMER_HOLD_STATE,
+  LOCAL_HOLD_STATES,
+  localHoldBuyerEmail,
+  localHoldRequest,
+  localHoldSupportEmail,
+  normalizeLocalHoldState,
+} from "./local-hold";
+export type { LocalHoldState } from "./local-hold";
 export { loadListing } from "./catalog";
 export { isCartLineId, normalizeQuantity } from "./quantity";
 export {

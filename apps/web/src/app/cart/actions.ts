@@ -6,7 +6,12 @@ import {
   CUSTOMER_CART_ERROR,
   CUSTOMER_CHECKOUT_ERROR,
   CUSTOMER_DISCOUNT_ERROR,
+  CUSTOMER_HOLD_ACTIVE,
   CUSTOMER_UNAVAILABLE,
+  SUPPORT_EMAIL,
+  localHoldBuyerEmail,
+  localHoldRequest,
+  localHoldSupportEmail,
   checkoutDiscountCode,
   hasDiscountCode,
   isCartLineId,
@@ -21,6 +26,8 @@ import { isTrustedCheckoutUrl } from "@truepointers/commerce/shopify";
 import { idleActionState, type ActionState } from "@/lib/action-state";
 import { getProduct } from "@/lib/catalog";
 import { currentCartId, getCart, saveCartId } from "@/lib/cart";
+import { cartOnHold, clearLocalHold, saveLocalHold } from "@/lib/local-hold";
+import { mailConfig, sendEmail } from "@/lib/mail";
 import { getStorefront } from "@/lib/shopify";
 import { savedVoucher } from "@/lib/voucher";
 
@@ -37,9 +44,13 @@ export async function addToCart(_state: ActionState, formData: FormData): Promis
   const resolution = resolveVariant(product, selection);
   if (resolution.status !== "available") return { error: selectionMessage(product, selection) };
 
+  const existing = await getCart();
+  if (payLater && existing && (await cartOnHold(existing.id))) {
+    return { error: CUSTOMER_HOLD_ACTIVE };
+  }
   const client = await getStorefront();
   const result = await placeInCart(client, {
-    cart: await getCart(),
+    cart: existing,
     variantId: resolution.variant.id,
     discountCode: checkoutDiscountCode(await savedVoucher()),
     payLater,
@@ -142,11 +153,50 @@ export async function removeLine(_state: ActionState, formData: FormData): Promi
   return idleActionState;
 }
 
+export async function requestLocalHold(
+  _state: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const cart = await getCart();
+  if (!cart || cart.lines.length === 0) return { error: CUSTOMER_CART_ERROR };
+  const request = localHoldRequest({
+    email: formData.get("email"),
+    state: formData.get("state"),
+  });
+  if ("error" in request) return { error: request.error };
+  await saveLocalHold(cart.id);
+  const mail = mailConfig();
+  if (mail) {
+    const stamp = `${cart.id}-${request.email}`;
+    await sendEmail(
+      mail,
+      SUPPORT_EMAIL,
+      localHoldSupportEmail({ ...request, cart }),
+      `local-hold-support-${stamp}`,
+    );
+    await sendEmail(mail, request.email, localHoldBuyerEmail(), `local-hold-buyer-${stamp}`);
+  }
+  revalidatePath("/cart");
+  return idleActionState;
+}
+
+export async function releaseLocalHold(
+  state: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  void state;
+  void formData;
+  await clearLocalHold();
+  revalidatePath("/cart");
+  return idleActionState;
+}
+
 export async function beginCheckout(state: ActionState, formData: FormData): Promise<ActionState> {
   void state;
   void formData;
   const cart = await getCart();
   if (!cart || !isTrustedCheckoutUrl(cart.checkoutUrl)) return { error: CUSTOMER_CHECKOUT_ERROR };
+  if (await cartOnHold(cart.id)) return { error: CUSTOMER_HOLD_ACTIVE };
   const client = await getStorefront();
   const discounted = await applyCodeIfMissing(
     client,

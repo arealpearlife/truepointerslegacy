@@ -11,9 +11,10 @@ import {
 import { beginCheckout } from "@/app/cart/actions";
 import { media } from "@/lib/media";
 import { CartLineControls, CheckoutForm, DiscountForm } from "./cart-controls";
+import { LocalHoldPanel } from "./local-hold-form";
 import { PayLaterMethods } from "./pay-later-methods";
 
-export function CartView({ cart }: { cart: Cart | null }) {
+export function CartView({ cart, hold = false }: { cart: Cart | null; hold?: boolean }) {
   if (!cart || cart.lines.length === 0) {
     return (
       <>
@@ -65,10 +66,12 @@ export function CartView({ cart }: { cart: Cart | null }) {
       </dl>
       <DiscountForm code={appliedCode} />
       <p className="note">{marketing.deliveryNote}</p>
-      <p className="note">{marketing.shippingFrom}</p>
+      <p className="note">{hold ? marketing.localShipping : marketing.shippingFrom}</p>
       <p className="note">{marketing.support}</p>
-      <CheckoutForm action={beginCheckout} />
-      <PayLaterMethods />
+      <LocalHoldPanel hold={hold}>
+        <CheckoutForm action={beginCheckout} />
+        <PayLaterMethods />
+      </LocalHoldPanel>
     </>
   );
 }

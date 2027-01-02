@@ -29,6 +29,7 @@ describe("Policy pages", () => {
       ),
     ).toBeInTheDocument();
     expect(screen.getByText(/\$10 — Virginia area: VA, DC, MD/i)).toBeInTheDocument();
+    expect(screen.getByText(/local hold/i)).toBeInTheDocument();
     expect(screen.getByText(/\$40 — Alaska: AK/i)).toBeInTheDocument();
     expect(screen.queryByText(/We do not ship outside the United States/i)).not.toBeInTheDocument();
   });

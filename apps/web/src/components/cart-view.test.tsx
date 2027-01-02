@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { pricedCart } from "@truepointers/commerce/testing";
 import { CartView } from "./cart-view";
@@ -6,6 +6,8 @@ import { CartView } from "./cart-view";
 vi.mock("@/app/cart/actions", () => ({
   applyDiscountCode: vi.fn(),
   beginCheckout: vi.fn(),
+  releaseLocalHold: vi.fn(),
+  requestLocalHold: vi.fn(),
   removeLine: vi.fn(),
   updateLine: vi.fn(),
 }));
@@ -42,5 +44,26 @@ describe("Cart", () => {
   it("points an empty cart back to the necklace", () => {
     render(<CartView cart={null} />);
     expect(screen.getByRole("link", { name: "See the piece" })).toHaveAttribute("href", "/");
+  });
+
+  it("offers a local hold and keeps purchase closed while the piece is held", () => {
+    const { rerender } = render(<CartView cart={pricedCart("tastemaker")} />);
+    expect(screen.getByRole("button", { name: "Local hold" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Check out" })).toBeEnabled();
+    fireEvent.click(screen.getByRole("button", { name: "Local hold" }));
+    expect(screen.queryByRole("button", { name: "Check out" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Hold for local delivery" })).toBeEnabled();
+    rerender(<CartView cart={pricedCart("tastemaker")} hold />);
+    expect(screen.getByText("On hold for local delivery. No payment yet.")).toBeInTheDocument();
+    expect(screen.getByText("Local hold. No shipping.")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Email realpearapp@icloud.com" })).toHaveAttribute(
+      "href",
+      "mailto:realpearapp@icloud.com",
+    );
+    expect(screen.queryByRole("button", { name: "Check out" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Switch to purchase" })).toBeEnabled();
+    rerender(<CartView cart={pricedCart("tastemaker")} />);
+    expect(screen.getByRole("button", { name: "Check out" })).toBeEnabled();
+    expect(screen.getByText("Shipping from $10.")).toBeInTheDocument();
   });
 });

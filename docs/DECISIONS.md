@@ -15,6 +15,15 @@ Record decisions here before they become expensive to reverse.
 
 ## Accepted decisions
 
+### ADR-030: Local buyers can hold a piece with no shipping, then purchase later
+
+- **Status:** accepted
+- **Date:** 2027-01-02
+- **Context:** The owner asked for a local delivery option with no shipping cost that holds the item instead of taking payment, then lets the buyer switch the hold to a purchase after the details are set.
+- **Decision:** The cart offers Ship or Local hold. Local hold is for VA, DC, and MD, the same states as the lowest shipping zone. A hold keeps the Shopify cart, blocks checkout, and asks the buyer to email `realpearapp@icloud.com`. The site also emails support and the buyer. Switch to purchase clears the hold and restores Shopify checkout.
+- **Alternatives:** Send local buyers straight to Shopify checkout, or take payment before the local details are set.
+- **Consequence:** A hold does not reserve Shopify inventory. Shopify checkout still prices shipping after the buyer switches to purchase, until a $0 local rate is added in Shopify.
+
 ### ADR-029: Support email, steel clasp, and site photos on the Shopify listing
 
 - **Status:** accepted

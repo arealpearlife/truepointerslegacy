@@ -39,6 +39,17 @@ export const marketing = {
   cartTotal: "Total",
   checkout: "Check out",
   openingCheckout: "Opening checkout",
+  deliveryShip: "Ship",
+  deliveryLocal: "Local hold",
+  localHoldNote: "No shipping. Email realpearapp@icloud.com. Purchase after the details are set.",
+  localHoldOn: "On hold for local delivery. No payment yet.",
+  localHoldEmail: "Email",
+  localHoldState: "State",
+  localHoldPlace: "Hold for local delivery",
+  localHoldPlacing: "Holding",
+  localHoldSwitch: "Switch to purchase",
+  localHoldMail: "Email realpearapp@icloud.com",
+  localShipping: "Local hold. No shipping.",
 } as const;
 
 export const PAY_LATER_METHODS = [

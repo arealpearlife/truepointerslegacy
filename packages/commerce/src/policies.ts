@@ -98,6 +98,7 @@ export const storePolicies: Record<PolicySlug, StorePolicy> = {
           `International orders of $${dollars(INTERNATIONAL_FREE_SHIPPING_THRESHOLD)} or more ship free. Under that, the international rate appears at Shopify checkout. Duties and import taxes may apply in the destination country.`,
           `Orders of $${dollars(US_GIFT_NECKLACE_THRESHOLD)} or more include a complimentary Legacy chain of your choice. After checkout, tell us the size and length.`,
           "Rates appear at Shopify checkout for your address. Taxes are extra where they apply.",
+          "Buyers in VA, DC, and MD can place a local hold from the cart. That hold has no shipping and is not a purchase. Email support at realpearapp@icloud.com to finish the details, then switch the hold to purchase.",
           "Questions: email support at realpearapp@icloud.com.",
         ],
       },
@@ -116,6 +117,7 @@ export const storePolicies: Record<PolicySlug, StorePolicy> = {
         paragraphs: [
           "True Pointers collects the name, email, shipping address, and order details needed to sell and ship a chain. Payment details stay with Shopify. We do not store raw card numbers.",
           "If you join a waiting list, we keep your email in Shopify and use it to send your voucher and news about the release. Resend delivers those emails. You can unsubscribe at any time.",
+          "If you place a local hold, we use your email and state to arrange local delivery. That hold is not a purchase.",
           "We use that information to fulfill orders, prevent fraud, and answer support. We do not sell your personal information.",
           "Shopify, Vercel, and similar processors may see the data required to run checkout and the site. You can email support at realpearapp@icloud.com to ask what we hold or to request a correction.",
         ],

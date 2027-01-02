@@ -8,7 +8,13 @@ import {
   variantId,
 } from "@truepointers/commerce/testing";
 import { idleActionState } from "@/lib/action-state";
-import { addToCart, applyDiscountCode, beginCheckout } from "./actions";
+import {
+  addToCart,
+  applyDiscountCode,
+  beginCheckout,
+  releaseLocalHold,
+  requestLocalHold,
+} from "./actions";
 
 const store = vi.hoisted(() => ({
   createCart: vi.fn(),
@@ -19,6 +25,11 @@ const store = vi.hoisted(() => ({
   saveCartId: vi.fn(),
   savedVoucher: vi.fn(),
   currentCartId: vi.fn(),
+  cartOnHold: vi.fn(),
+  saveLocalHold: vi.fn(),
+  clearLocalHold: vi.fn(),
+  mailConfig: vi.fn(),
+  sendEmail: vi.fn(),
 }));
 
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
@@ -34,6 +45,15 @@ vi.mock("@/lib/cart", () => ({
   getCart: store.getCart,
   saveCartId: store.saveCartId,
   currentCartId: store.currentCartId,
+}));
+vi.mock("@/lib/local-hold", () => ({
+  cartOnHold: store.cartOnHold,
+  saveLocalHold: store.saveLocalHold,
+  clearLocalHold: store.clearLocalHold,
+}));
+vi.mock("@/lib/mail", () => ({
+  mailConfig: store.mailConfig,
+  sendEmail: store.sendEmail,
 }));
 
 function choice(
@@ -56,6 +76,8 @@ beforeEach(() => {
   store.getCart.mockResolvedValue(null);
   store.savedVoucher.mockResolvedValue(TEST_VOUCHER);
   store.createCart.mockResolvedValue({ ok: true, data: pricedCart("applied") });
+  store.cartOnHold.mockResolvedValue(false);
+  store.mailConfig.mockReturnValue(null);
 });
 
 describe("addToCart", () => {
@@ -84,6 +106,14 @@ describe("addToCart", () => {
       TASTEMAKER_CODE,
     ]);
     expect(store.setDiscountCodes).not.toHaveBeenCalled();
+  });
+
+  it("refuses pay later while the cart is on a local hold", async () => {
+    store.getCart.mockResolvedValue(pricedCart("applied"));
+    store.cartOnHold.mockResolvedValue(true);
+    expect(
+      (await addToCart(idleActionState, choice("4 mm", "44 inches", "pay-later"))).error,
+    ).toMatch(/on hold/i);
   });
 
   it("sends pay later straight to Shopify checkout", async () => {
@@ -156,5 +186,43 @@ describe("beginCheckout", () => {
       "redirect:https://rcvvv5-tk.myshopify.com/",
     );
     expect(store.setDiscountCodes).toHaveBeenCalledWith(pricedCart().id, [TASTEMAKER_CODE]);
+  });
+
+  it("refuses checkout while the cart is on a local hold", async () => {
+    store.getCart.mockResolvedValue(pricedCart("tastemaker"));
+    store.cartOnHold.mockResolvedValue(true);
+    expect((await beginCheckout(idleActionState, new FormData())).error).toMatch(/on hold/i);
+  });
+});
+
+describe("local hold", () => {
+  it("holds the cart for a local buyer and emails support", async () => {
+    store.getCart.mockResolvedValue(pricedCart("tastemaker"));
+    store.mailConfig.mockReturnValue({
+      resendKey: "re_synthetic",
+      from: "vouchers@legacybytp.com",
+    });
+    store.sendEmail.mockResolvedValue(true);
+    const data = new FormData();
+    data.set("email", "buyer@example.com");
+    data.set("state", "VA");
+    expect(await requestLocalHold(idleActionState, data)).toEqual({ error: null });
+    expect(store.saveLocalHold).toHaveBeenCalledWith(pricedCart("tastemaker").id);
+    expect(store.sendEmail).toHaveBeenCalledTimes(2);
+    expect(store.sendEmail.mock.calls[0]?.[1]).toBe("realpearapp@icloud.com");
+  });
+
+  it("refuses a hold outside the local states", async () => {
+    store.getCart.mockResolvedValue(pricedCart("tastemaker"));
+    const data = new FormData();
+    data.set("email", "buyer@example.com");
+    data.set("state", "CA");
+    expect((await requestLocalHold(idleActionState, data)).error).toMatch(/VA, DC, and MD/);
+    expect(store.saveLocalHold).not.toHaveBeenCalled();
+  });
+
+  it("lets the buyer switch a hold back to purchase", async () => {
+    expect(await releaseLocalHold(idleActionState, new FormData())).toEqual({ error: null });
+    expect(store.clearLocalHold).toHaveBeenCalledOnce();
   });
 });
