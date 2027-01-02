@@ -16,7 +16,15 @@ import { CartLineControls, CheckoutForm, DiscountForm } from "./cart-controls";
 import { LocalHoldPanel } from "./local-hold-form";
 import { PayLaterMethods } from "./pay-later-methods";
 
-export function CartView({ cart, hold = false }: { cart: Cart | null; hold?: boolean }) {
+export function CartView({
+  cart,
+  hold = false,
+  localDelivery = false,
+}: {
+  cart: Cart | null;
+  hold?: boolean;
+  localDelivery?: boolean;
+}) {
   if (!cart || cart.lines.length === 0) {
     return (
       <>
@@ -70,7 +78,13 @@ export function CartView({ cart, hold = false }: { cart: Cart | null; hold?: boo
       <DiscountForm code={appliedCode} />
       <p className="note">{marketing.deliveryNote}</p>
       <p className="note">
-        {hold ? marketing.localShipping : aoApplied ? marketing.aoShipping : marketing.shippingFrom}
+        {hold
+          ? marketing.localShipping
+          : aoApplied
+            ? marketing.aoShipping
+            : localDelivery
+              ? marketing.localDeliveryShipping
+              : marketing.shippingFrom}
       </p>
       <p className="note">{marketing.support}</p>
       <LocalHoldPanel hold={hold}>

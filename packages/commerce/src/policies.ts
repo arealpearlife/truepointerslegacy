@@ -98,7 +98,7 @@ export const storePolicies: Record<PolicySlug, StorePolicy> = {
           `International orders of $${dollars(INTERNATIONAL_FREE_SHIPPING_THRESHOLD)} or more ship free. Under that, the international rate appears at Shopify checkout. Duties and import taxes may apply in the destination country.`,
           `Orders of $${dollars(US_GIFT_NECKLACE_THRESHOLD)} or more include a complimentary Legacy chain of your choice. After checkout, tell us the size and length.`,
           "Rates appear at Shopify checkout for your address. Taxes are extra where they apply.",
-          "Buyers in VA, DC, and MD can place a local hold from the cart. That hold has no shipping and is not a purchase. Email support at realpearapp@icloud.com to finish the details, then switch the hold to purchase.",
+          "Buyers in VA, DC, and MD can place a local hold from the cart. That hold has no shipping and is not a purchase. Email support at realpearapp@icloud.com to finish the details, then switch the hold to purchase. A purchase after that hold is local delivery, with no shipping charge.",
           "Questions: email support at realpearapp@icloud.com.",
         ],
       },

@@ -15,6 +15,15 @@ Record decisions here before they become expensive to reverse.
 
 ## Accepted decisions
 
+### ADR-032: Free shipping is only for hold-to-purchase local delivery
+
+- **Status:** accepted
+- **Date:** 2027-01-02
+- **Context:** The owner does not want a public free-shipping option. Free shipping should apply only when a VA, DC, or MD hold is switched to purchase, because the owner will deliver the chain. Shopify still needs a checkout path with no shipping charge for that sale.
+- **Decision:** US checkout offers Standard and Express. There is no public Free rate. Standard stays free at $500, matching the shipping policy. Switch to purchase attaches a private shipping code, similar to AO, so that hold-to-delivery checkout has no shipping charge. The site does not show that code, and typing it alone does not apply it. Ordinary Ship checkout still charges shipping. TASTEMAKER and waitlist vouchers can combine with that shipping code.
+- **Alternatives:** Leave a public $0 rate, invent a mile radius, or ask the local buyer to pay cash.
+- **Consequence:** A live local sale can check out on the site with no shipping fee. Shopify remains the shipping authority. ADR-030's note that checkout still prices shipping after Switch to purchase is superseded for that hold-to-delivery cart.
+
 ### ADR-031: AO is a private $100 code and does not replace TASTEMAKER
 
 - **Status:** accepted
@@ -31,7 +40,7 @@ Record decisions here before they become expensive to reverse.
 - **Context:** The owner asked for a local delivery option with no shipping cost that holds the item instead of taking payment, then lets the buyer switch the hold to a purchase after the details are set.
 - **Decision:** The cart offers Ship or Local hold. Local hold is for VA, DC, and MD, the same states as the lowest shipping zone. A hold keeps the Shopify cart, blocks checkout, and asks the buyer to email `realpearapp@icloud.com`. The site also emails support and the buyer. Switch to purchase clears the hold and restores Shopify checkout.
 - **Alternatives:** Send local buyers straight to Shopify checkout, or take payment before the local details are set.
-- **Consequence:** A hold does not reserve Shopify inventory. Shopify checkout still prices shipping after the buyer switches to purchase, until a $0 local rate is added in Shopify.
+- **Consequence:** A hold does not reserve Shopify inventory. After Switch to purchase, ADR-032 attaches a private shipping code so that local delivery checkout has no shipping charge.
 
 ### ADR-029: Support email, steel clasp, and site photos on the Shopify listing
 

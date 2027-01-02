@@ -15,6 +15,7 @@ import {
   appliedCustomerCode,
   checkoutDiscountCode,
   isAoCode,
+  isPrivateShippingCode,
   isTastemakerCode,
   normalizeDiscountCode,
 } from "../src/discount";
@@ -30,7 +31,14 @@ import {
 } from "../src/policies";
 import { isCartLineId, normalizeQuantity } from "../src/quantity";
 import { APPROVED_CHAIN_LENGTHS, APPROVED_STONE_SIZES, PRODUCT_HANDLE } from "../src/store";
-import { TEST_VOUCHER, listing, pricedCart, variantId } from "../src/testing";
+import {
+  TEST_AO_SHIPPING,
+  TEST_LOCAL_SHIPPING,
+  TEST_VOUCHER,
+  listing,
+  pricedCart,
+  variantId,
+} from "../src/testing";
 import {
   displayPrice,
   isSoldOut,
@@ -147,6 +155,9 @@ describe("voucher in the cart", () => {
     expect(cartSavings(pricedCart("ao"))?.amount).toBe("125.00");
     expect(pricedCart("ao").total.amount).toBe("100.00");
     expect(appliedCustomerCode(pricedCart("ao"))).toBe(AO_CODE);
+    expect(isPrivateShippingCode(TEST_AO_SHIPPING)).toBe(true);
+    expect(isPrivateShippingCode(TEST_LOCAL_SHIPPING)).toBe(true);
+    expect(isPrivateShippingCode(TASTEMAKER_CODE)).toBe(false);
   });
 });
 
@@ -178,7 +189,10 @@ describe("public copy", () => {
     expect(marketing.localHoldNote).toMatch(/No shipping/);
     expect(marketing.localHoldMail).toBe("Email realpearapp@icloud.com");
     expect(marketing.aoShipping).toBe("No shipping.");
+    expect(marketing.localDeliveryShipping).toBe("No shipping.");
     expect(copy).not.toMatch(/\bAO\b/);
+    expect(copy).not.toContain(TEST_LOCAL_SHIPPING);
+    expect(copy).not.toContain(TEST_AO_SHIPPING);
     expect(hasBannedPublicLanguage("cubic zirconia")).toBe(true);
     expect(PAY_LATER_METHODS.map((method) => method.label)).toEqual([
       "Shop Pay",
@@ -212,6 +226,7 @@ describe("policies and quantities", () => {
     expect(allPolicyText()).toMatch(/US orders of \$500 or more ship free/);
     expect(allPolicyText()).toMatch(/realpearapp@icloud.com/);
     expect(allPolicyText()).toMatch(/local hold/i);
+    expect(allPolicyText()).toMatch(/no shipping charge/i);
     expect(hasBannedPublicLanguage(allPolicyText())).toBe(false);
     expect(shopifyPolicyHtml("returns")).toMatch(/<p>You have 15 days from delivery/);
     expect(shopifyPolicyHtml("warranty")).toMatch(/Orders of \$500 or more include 5 years/);

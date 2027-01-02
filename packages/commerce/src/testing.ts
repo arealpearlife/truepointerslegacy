@@ -54,6 +54,7 @@ export const TEST_TASTEMAKER = "TASTEMAKER";
 
 export const TEST_AO = "AO";
 export const TEST_AO_SHIPPING = "AOSHIP7K2M9Q";
+export const TEST_LOCAL_SHIPPING = "HOLD9P4M2K7Q";
 
 /** A synthetic one-necklace cart, with or without a voucher in effect. */
 export function pricedCart(

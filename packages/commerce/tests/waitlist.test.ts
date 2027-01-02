@@ -166,6 +166,11 @@ describe("Shopify waiting list client", () => {
     expect(variables()[1].discount).toMatchObject({
       code: TEST_VOUCHER,
       usageLimit: 1,
+      combinesWith: {
+        productDiscounts: false,
+        orderDiscounts: false,
+        shippingDiscounts: true,
+      },
       customerGets: {
         value: { discountAmount: { amount: "99.00", appliesOnEachItem: false } },
         items: { products: { productsToAdd: ["gid://shopify/Product/9"] } },

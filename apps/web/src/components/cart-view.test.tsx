@@ -71,8 +71,9 @@ describe("Cart", () => {
     );
     expect(screen.queryByRole("button", { name: "Check out" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Switch to purchase" })).toBeEnabled();
-    rerender(<CartView cart={pricedCart("tastemaker")} />);
+    rerender(<CartView cart={pricedCart("tastemaker")} localDelivery />);
     expect(screen.getByRole("button", { name: "Check out" })).toBeEnabled();
-    expect(screen.getByText("Shipping from $10.")).toBeInTheDocument();
+    expect(screen.getByText("No shipping.")).toBeInTheDocument();
+    expect(screen.queryByText("Shipping from $10.")).not.toBeInTheDocument();
   });
 });

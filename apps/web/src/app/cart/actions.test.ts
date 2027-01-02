@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { CHAIN_HANDLES, PRODUCT_HANDLE, TASTEMAKER_CODE } from "@truepointers/commerce";
 import {
   TEST_AO,
+  TEST_LOCAL_SHIPPING,
   TEST_TASTEMAKER,
   TEST_VOUCHER,
   listing,
@@ -27,7 +28,9 @@ const store = vi.hoisted(() => ({
   savedVoucher: vi.fn(),
   currentCartId: vi.fn(),
   cartOnHold: vi.fn(),
+  cartOnLocalDelivery: vi.fn(),
   saveLocalHold: vi.fn(),
+  saveLocalDelivery: vi.fn(),
   clearLocalHold: vi.fn(),
   mailConfig: vi.fn(),
   sendEmail: vi.fn(),
@@ -49,12 +52,17 @@ vi.mock("@/lib/cart", () => ({
 }));
 vi.mock("@/lib/ao-shipping", () => ({
   AO_SHIPPING_CODE: "AOSHIP7K2M9Q",
-  discountCodesForApply: (code: string) => (code === "AO" ? ["AO", "AOSHIP7K2M9Q"] : [code]),
-  isAoShippingCode: (code: string) => code.trim().toUpperCase() === "AOSHIP7K2M9Q",
+  LOCAL_SHIPPING_CODE: "HOLD9P4M2K7Q",
+  discountCodesForApply: (code: string, localDelivery = false) =>
+    code === "AO" ? ["AO", "AOSHIP7K2M9Q"] : localDelivery ? [code, "HOLD9P4M2K7Q"] : [code],
+  isPrivateShippingCode: (code: string) =>
+    ["AOSHIP7K2M9Q", "HOLD9P4M2K7Q"].includes(code.trim().toUpperCase()),
 }));
 vi.mock("@/lib/local-hold", () => ({
   cartOnHold: store.cartOnHold,
+  cartOnLocalDelivery: store.cartOnLocalDelivery,
   saveLocalHold: store.saveLocalHold,
+  saveLocalDelivery: store.saveLocalDelivery,
   clearLocalHold: store.clearLocalHold,
 }));
 vi.mock("@/lib/mail", () => ({
@@ -83,6 +91,7 @@ beforeEach(() => {
   store.savedVoucher.mockResolvedValue(TEST_VOUCHER);
   store.createCart.mockResolvedValue({ ok: true, data: pricedCart("applied") });
   store.cartOnHold.mockResolvedValue(false);
+  store.cartOnLocalDelivery.mockResolvedValue(false);
   store.mailConfig.mockReturnValue(null);
 });
 
@@ -191,6 +200,27 @@ describe("applyDiscountCode", () => {
     expect(store.setDiscountCodes).not.toHaveBeenCalled();
   });
 
+  it("refuses the local delivery shipping code if it is typed alone", async () => {
+    store.getCart.mockResolvedValue(pricedCart("tastemaker"));
+    const data = new FormData();
+    data.set("code", TEST_LOCAL_SHIPPING);
+    expect((await applyDiscountCode(idleActionState, data)).error).toMatch(/did not apply/i);
+    expect(store.setDiscountCodes).not.toHaveBeenCalled();
+  });
+
+  it("keeps local delivery shipping when a hold-to-purchase cart changes codes", async () => {
+    store.getCart.mockResolvedValue(pricedCart("tastemaker"));
+    store.cartOnLocalDelivery.mockResolvedValue(true);
+    store.setDiscountCodes.mockResolvedValue({ ok: true, data: pricedCart("tastemaker") });
+    const data = new FormData();
+    data.set("code", " tastemaker ");
+    expect(await applyDiscountCode(idleActionState, data)).toEqual({ error: null });
+    expect(store.setDiscountCodes).toHaveBeenCalledWith(pricedCart("tastemaker").id, [
+      TEST_TASTEMAKER,
+      TEST_LOCAL_SHIPPING,
+    ]);
+  });
+
   it("asks again when Shopify does not honour the code", async () => {
     store.getCart.mockResolvedValue(pricedCart("tastemaker"));
     store.setDiscountCodes
@@ -228,6 +258,20 @@ describe("beginCheckout", () => {
     );
     expect(store.setDiscountCodes).not.toHaveBeenCalled();
   });
+
+  it("keeps local delivery shipping on a hold-to-purchase checkout", async () => {
+    store.getCart.mockResolvedValue(pricedCart("tastemaker"));
+    store.savedVoucher.mockResolvedValue(null);
+    store.cartOnLocalDelivery.mockResolvedValue(true);
+    store.setDiscountCodes.mockResolvedValue({ ok: true, data: pricedCart("tastemaker") });
+    await expect(beginCheckout(idleActionState, new FormData())).rejects.toThrow(
+      "redirect:https://rcvvv5-tk.myshopify.com/",
+    );
+    expect(store.setDiscountCodes).toHaveBeenCalledWith(pricedCart("tastemaker").id, [
+      TEST_TASTEMAKER,
+      TEST_LOCAL_SHIPPING,
+    ]);
+  });
 });
 
 describe("local hold", () => {
@@ -256,8 +300,16 @@ describe("local hold", () => {
     expect(store.saveLocalHold).not.toHaveBeenCalled();
   });
 
-  it("lets the buyer switch a hold back to purchase", async () => {
+  it("lets the buyer switch a hold back to purchase with no shipping charge", async () => {
+    store.getCart.mockResolvedValue(pricedCart("tastemaker"));
+    store.savedVoucher.mockResolvedValue(null);
+    store.setDiscountCodes.mockResolvedValue({ ok: true, data: pricedCart("tastemaker") });
     expect(await releaseLocalHold(idleActionState, new FormData())).toEqual({ error: null });
     expect(store.clearLocalHold).toHaveBeenCalledOnce();
+    expect(store.saveLocalDelivery).toHaveBeenCalledWith(pricedCart("tastemaker").id);
+    expect(store.setDiscountCodes).toHaveBeenCalledWith(pricedCart("tastemaker").id, [
+      TEST_TASTEMAKER,
+      TEST_LOCAL_SHIPPING,
+    ]);
   });
 });

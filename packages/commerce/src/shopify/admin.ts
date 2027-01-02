@@ -169,6 +169,11 @@ export function createWaitlistAdmin(config: AdminConfig): WaitlistAdmin {
             usageLimit: 1,
             appliesOncePerCustomer: true,
             context: { all: "ALL" },
+            combinesWith: {
+              productDiscounts: false,
+              orderDiscounts: false,
+              shippingDiscounts: true,
+            },
             customerGets: {
               value: { discountAmount: { amount: VOUCHER_AMOUNT, appliesOnEachItem: false } },
               items: { products: { productsToAdd: [necklace] } },

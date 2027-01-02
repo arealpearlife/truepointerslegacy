@@ -9,6 +9,12 @@ export const DISCOUNT_AMOUNT = "99.00";
 export const AO_CODE = "AO";
 export const AO_DISCOUNT_AMOUNT = "125.00";
 
+/** Paired with AO so checkout shipping is free. Never shown in the discount box. */
+export const AO_SHIPPING_CODE = "AOSHIP7K2M9Q";
+
+/** Paired with a hold-to-purchase cart so local delivery has no shipping charge. */
+export const LOCAL_SHIPPING_CODE = "HOLD9P4M2K7Q";
+
 const discountPattern = /^[A-Z0-9][A-Z0-9_-]{1,39}$/;
 
 /** A Shopify discount code, or null when the value cannot be one. */
@@ -26,11 +32,17 @@ export function isAoCode(code: string): boolean {
   return code.trim().toUpperCase() === AO_CODE;
 }
 
+export function isPrivateShippingCode(code: string): boolean {
+  const normalized = code.trim().toUpperCase();
+  return normalized === AO_SHIPPING_CODE || normalized === LOCAL_SHIPPING_CODE;
+}
+
 /** The code the buyer should see. AO wins over a paired shipping code. */
 export function appliedCustomerCode(cart: Cart): string | null {
   const codes = cart.discountCodes
     .filter((discount) => discount.applicable)
-    .map((discount) => discount.code.toUpperCase());
+    .map((discount) => discount.code.toUpperCase())
+    .filter((code) => !isPrivateShippingCode(code));
   return codes.find((code) => isAoCode(code)) ?? codes[0] ?? null;
 }
 

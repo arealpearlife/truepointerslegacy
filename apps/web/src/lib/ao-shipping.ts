@@ -1,12 +1,18 @@
 import "server-only";
 
-import { AO_CODE, isAoCode } from "@truepointers/commerce";
+import {
+  AO_CODE,
+  AO_SHIPPING_CODE,
+  LOCAL_SHIPPING_CODE,
+  isAoCode,
+  isPrivateShippingCode,
+} from "@truepointers/commerce";
 
-/** Paired with AO so checkout shipping is free. Never shown in the discount box. */
-export const AO_SHIPPING_CODE = "AOSHIP7K2M9Q";
+export { AO_SHIPPING_CODE, LOCAL_SHIPPING_CODE, isPrivateShippingCode };
 
-export function discountCodesForApply(code: string): string[] {
-  return isAoCode(code) ? [AO_CODE, AO_SHIPPING_CODE] : [code];
+export function discountCodesForApply(code: string, localDelivery = false): string[] {
+  if (isAoCode(code)) return [AO_CODE, AO_SHIPPING_CODE];
+  return localDelivery ? [code, LOCAL_SHIPPING_CODE] : [code];
 }
 
 export function isAoShippingCode(code: string): boolean {

@@ -55,11 +55,14 @@ export type { VoucherOffer } from "./voucher";
 export {
   AO_CODE,
   AO_DISCOUNT_AMOUNT,
+  AO_SHIPPING_CODE,
   DISCOUNT_AMOUNT,
+  LOCAL_SHIPPING_CODE,
   TASTEMAKER_CODE,
   appliedCustomerCode,
   checkoutDiscountCode,
   isAoCode,
+  isPrivateShippingCode,
   isTastemakerCode,
   normalizeDiscountCode,
 } from "./discount";

@@ -2,6 +2,15 @@
 
 Use this changelog for defects corrected after development begins.
 
+## Ordinary checkout offered a public Free shipping option
+
+- **Date:** 2027-01-02
+- **Area:** Shopify shipping, cart, local hold
+- **Symptom:** Checkout showed a public Free $0 shipping option, and a $126 cart also got Standard for free. A local buyer who switched a hold to purchase could not pay on the site without a shipping charge.
+- **Fix:** The public Free rate is gone. Standard and Express are the US checkout rates again, and Standard is free only at $500. After Switch to purchase, the cart attaches a private shipping code so that local delivery checkout has no shipping charge. Ordinary Ship checkout still charges shipping. The site still says shipping from $10.
+- **Verification:** Discount, cart, hold, and policy tests, plus format, lint, typecheck, build, and checkout checks that ordinary shipping is charged and hold-to-purchase shipping is free.
+- **Release or commit:** Local delivery shipping.
+
 ## A missed signup customer had no private $100 checkout code
 
 - **Date:** 2027-01-02

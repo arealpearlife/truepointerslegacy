@@ -51,6 +51,7 @@ export const marketing = {
   localHoldSwitch: "Switch to purchase",
   localHoldMail: "Email realpearapp@icloud.com",
   localShipping: "Local hold. No shipping.",
+  localDeliveryShipping: "No shipping.",
 } as const;
 
 export const PAY_LATER_METHODS = [
